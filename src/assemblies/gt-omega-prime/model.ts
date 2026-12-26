@@ -4,7 +4,6 @@ import {
   X,
   Y,
   Z,
-  move,
   negate,
   rotationFromUp,
   scale,
@@ -30,8 +29,12 @@ import type { Part } from '../types'
 import {
   crossBeam,
   foot,
+  TRAY_BOLTS,
+  TRAY_TILT,
+  WHEEL_DECK_BOLTS,
   frontTrayProfile,
   longRail,
+  onTray as trayPoint,
   pedalBracket,
   postEndCap,
   postPlate,
@@ -86,17 +89,17 @@ function frameParts(): Part[] {
           }),
         ),
       ),
-      part('13', 8.2, railEndCap, vector(-1.5, 80, side * 270), {
+      part('13', 8.3, railEndCap, vector(-1.5, 80, side * 270), {
         approach: vector(-90, 0, 0),
         phase: Phase.EndCaps,
       }),
-      part('13', 8.2, railEndCap, vector(RAIL_LENGTH + 1.5, 80, side * 270), {
+      part('13', 8.3, railEndCap, vector(RAIL_LENGTH + 1.5, 80, side * 270), {
         approach: vector(90, 0, 0),
         phase: Phase.EndCaps,
       }),
       ...[60, 700, 1310].flatMap((x) => [
-        nut(NUT, 8.2, vector(x, 0, side * 270), DOWN, X),
-        part('14', 8.2, foot, vector(x, 0, side * 270), {
+        nut(NUT, 8.3, vector(x, 0, side * 270), DOWN, X),
+        part('14', 8.3, foot, vector(x, 0, side * 270), {
           approach: vector(0, -100, 0),
           phase: Phase.Main,
         }),
@@ -121,11 +124,11 @@ function seatRailParts(side: Side): Part[] {
         firstSlot: X,
       }),
     ),
-    part('11', 8.2, seatRailEndCap, vector(-1.5, 180, z), {
+    part('11', 8.3, seatRailEndCap, vector(-1.5, 180, z), {
       approach: vector(-90, 0, 0),
       phase: Phase.EndCaps,
     }),
-    part('11', 8.2, seatRailEndCap, vector(501.5, 180, z), {
+    part('11', 8.3, seatRailEndCap, vector(501.5, 180, z), {
       approach: vector(90, 0, 0),
       phase: Phase.EndCaps,
     }),
@@ -139,7 +142,7 @@ function uprightParts(side: Side): Part[] {
   const subassembly = { dockPage: 7.2, parkOffset: scale(outward, 240) }
   return [
     part('3', 7.1, upright, vector(UPRIGHT_X, 390, z), { rotation: STANDING, subassembly }),
-    part('7', 7.1, uprightPlate, vector(UPRIGHT_X, 80, side * 295), {
+    part('7', 7.1, uprightPlate(side), vector(UPRIGHT_X, 80, side * 295), {
       approach: scale(inward, 90),
       subassembly,
       phase: Phase.Main,
@@ -159,14 +162,14 @@ function uprightParts(side: Side): Part[] {
     ...[20, 140].flatMap((y) =>
       [-82, 82].flatMap((offset) => [
         nut(NUT, 7.2, vector(UPRIGHT_X + offset, y, side * 290), outward, X),
-        ...fasten(7.2, vector(UPRIGHT_X + offset, y, side * 300), outward, COUNTERSUNK),
+        ...fasten(7.2, vector(UPRIGHT_X + offset, y, side * 300), outward, COUNTERSUNK, subassembly),
       ]),
     ),
-    part('12', 8.2, uprightEndCap, vector(UPRIGHT_X, 781.5, z), {
+    part('12', 8.3, uprightEndCap, vector(UPRIGHT_X, 781.5, z), {
       approach: vector(0, 90, 0),
       phase: Phase.EndCaps,
     }),
-    part('12', 8.2, uprightEndCap, vector(UPRIGHT_X, -1.5, z), {
+    part('12', 8.3, uprightEndCap, vector(UPRIGHT_X, -1.5, z), {
       approach: vector(0, -90, 0),
       phase: Phase.EndCaps,
     }),
@@ -221,34 +224,33 @@ function sideSupportParts(): Part[] {
       phase: Phase.Main,
     }),
     ...[
-      { x: 463, y: ARM_Y + 20 },
-      { x: 560, y: ARM_Y - 20 },
+      { x: 465.7, y: ARM_Y + 20 },
+      { x: 562.3, y: ARM_Y - 20 },
     ].flatMap(({ x, y }) => [
       nut(NUT, 7.3, vector(x, y, 340), Z, X, subassembly),
       ...fasten(7.3, vector(x, y, 346), Z, LONG_BOLT, subassembly),
     ]),
     ...[-42, 42].flatMap((offset) => [
       nut(NUT, 8.1, vector(POST_X + offset, 140, 290), Z, X),
-      ...fasten(8.1, vector(POST_X + offset, 140, 300), Z, COUNTERSUNK),
+      ...fasten(8.1, vector(POST_X + offset, 140, 300), Z, COUNTERSUNK, subassembly),
     ]),
-    part('9', 8.1, shifterPlate, vector(0, 0, 0), {
-      approach: vector(0, 120, 60),
-      subassembly,
+    part('9', 8.2, shifterPlate, vector(0, 0, 0), {
+      approach: vector(0, 70, 60),
       phase: Phase.Main,
     }),
     ...[415, 585].flatMap((x) => [
-      ...fasten(8.1, vector(x, 422, 351), Z, SMALL_BOLT),
-      part('6M nut', 8.1, smallNut, vector(x, 422, 340), {
+      ...fasten(8.2, vector(x, 422, 351), Z, SMALL_BOLT),
+      part('6M nut', 8.2, smallNut, vector(x, 422, 340), {
         approach: vector(0, 0, -70),
         rotation: rotationFromUp(inward),
         phase: Phase.LockNuts,
       }),
     ]),
-    part('11', 8.2, postEndCap, vector(POST_X, 441.5, SIDE_MOUNT_Z), {
+    part('11', 8.3, postEndCap, vector(POST_X, 441.5, SIDE_MOUNT_Z), {
       approach: vector(0, 80, 0),
       phase: Phase.EndCaps,
     }),
-    part('11', 8.2, postEndCap, vector(POST_X, 118.5, SIDE_MOUNT_Z), {
+    part('11', 8.3, postEndCap, vector(POST_X, 118.5, SIDE_MOUNT_Z), {
       approach: vector(0, -60, 0),
       phase: Phase.EndCaps,
     }),
@@ -263,24 +265,17 @@ function wheelDeckParts(): Part[] {
       phase: Phase.Main,
     }),
     ...SIDES.flatMap((side) =>
-      [
-        { offset: -40, y: height - 20 },
-        { offset: 40, y: height - 65 },
-      ].flatMap(({ offset, y }) => [
-        nut(NUT, 9, vector(UPRIGHT_X + offset, y, side * 300), inwardFrom(side), Y),
-        ...fasten(9, vector(UPRIGHT_X + offset, y, side * 294), inwardFrom(side), BOLT),
+      WHEEL_DECK_BOLTS.flatMap(({ x, y }) => [
+        nut(NUT, 9, vector(UPRIGHT_X + x, height + y, side * 300), inwardFrom(side), Y),
+        ...fasten(9, vector(UPRIGHT_X + x, height + y, side * 294), inwardFrom(side), BOLT),
       ]),
     ),
   ]
 }
 
-const TRAY_TILT = Math.atan2(78, 326)
 const TILTED = new Quaternion().setFromAxisAngle(Z, TRAY_TILT)
-const TRAY_FORWARD = X.clone().applyQuaternion(TILTED)
-const TRAY_UP = Y.clone().applyQuaternion(TILTED)
 
-const onTray = (forward: number, z: number) =>
-  move(move(vector(1012, 212, 0), TRAY_FORWARD, forward), TRAY_UP, -22).setZ(z)
+const onTray = (forward: number, z: number) => vector(...trayPoint(forward), z)
 
 function pedalTrayParts(): Part[] {
   const lying = {
@@ -294,8 +289,8 @@ function pedalTrayParts(): Part[] {
     ...SIDES.flatMap((side) => {
       const inward = inwardFrom(side)
       return [
-        part('Side bracket', 10.1, pedalBracket, vector(0, 0, side * 246), {
-          approach: scale(inward, 120),
+        part('Side bracket', 10.1, pedalBracket(side), vector(0, 0, side * 246), {
+          approach: scale(inward, 70),
           phase: Phase.Main,
         }),
         ...[1135, 1210].flatMap((x) =>
@@ -304,7 +299,7 @@ function pedalTrayParts(): Part[] {
             ...fasten(10.1, vector(x, y, side * 242), inward, BOLT),
           ]),
         ),
-        ...[45, 85, 180, 220, 260, 300].flatMap((forward) =>
+        ...TRAY_BOLTS.flatMap((forward) =>
           fasten(10.2, onTray(forward, side * 250), outwardFrom(side), COUNTERSUNK),
         ),
       ]

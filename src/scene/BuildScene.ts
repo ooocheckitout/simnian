@@ -1,6 +1,6 @@
 import type { Mesh, Scene, WebGLRenderer } from 'three'
 import { type Phase } from '../assemblies/phases'
-import type { AssemblyModel } from './AssemblyModel'
+import { turnAngle, type AssemblyModel } from './AssemblyModel'
 import { CloseUpCamera } from './closeUp'
 import { OrbitCamera, type Insets } from './OrbitCamera'
 import { vector } from './primitives'
@@ -60,7 +60,6 @@ export class BuildScene {
   private seatGap?: number
   private needsRender = true
   private lastFrameAt = 0
-  private readonly floorHeights = new Map<number, number>()
 
   constructor({ canvas, closeUpCanvas, model, stepNumber, insets, onUpdate }: BuildSceneOptions) {
     this.canvas = canvas
@@ -141,7 +140,7 @@ export class BuildScene {
   }
 
   private get flipAngle() {
-    return !this.isComplete && this.model.step(this.stepNumber).isFlipped ? Math.PI : 0
+    return this.isComplete ? 0 : turnAngle(this.model.step(this.stepNumber))
   }
 
   private resize() {
@@ -192,15 +191,13 @@ export class BuildScene {
 
     if (isComplete) {
       model.poseBuild(1)
-      this.floor.position.y = model.finishedBox.min.y - 1
     } else {
       model.poseStep(stepNumber, this.progress, {
-        isFocused: true,
         markedPartNumber: this.markedPartNumber,
         seatGap: model.step(stepNumber).isFinished ? seatGap : undefined,
       })
-      this.floor.position.y = this.floorHeight
     }
+    this.floor.position.y = model.lowestPoint() - 1
     const hasDimension = !isComplete && model.showDimension(stepNumber, seatGap)
     const { clientWidth, clientHeight } = this.canvas
     this.renderer.setViewport(0, 0, clientWidth, clientHeight)
@@ -211,15 +208,6 @@ export class BuildScene {
       hasCloseUp,
       dimension: hasDimension ? this.dimensionPosition() : undefined,
     })
-  }
-
-  private get floorHeight() {
-    let height = this.floorHeights.get(this.stepNumber)
-    if (height === undefined) {
-      height = this.model.boxOfStep(this.stepNumber, [1]).min.y - 1
-      this.floorHeights.set(this.stepNumber, height)
-    }
-    return height
   }
 
   private dimensionPosition() {
@@ -243,7 +231,6 @@ export class BuildScene {
     if (!view) return false
 
     model.poseStep(stepNumber, this.progress, {
-      isFocused: true,
       upTo: running,
       markedPhase: phase,
     })

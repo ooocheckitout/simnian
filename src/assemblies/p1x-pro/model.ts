@@ -17,9 +17,24 @@ import {
 import { Phase } from '../phases'
 import type { Part } from '../types'
 import {
+  ARM_BOLT_HEIGHTS,
+  BOX_WALL,
+  DECK_PROFILE_BOLTS_X,
+  DECK_RAIL_BOLTS_X,
+  FOOT_BOLT_DEPTH,
   FOOT_PLATE_THICKNESS,
   FOOT_REACH,
   LEAN,
+  LONG_RAIL_X,
+  POST_BOLTS_X,
+  POST_LENGTH,
+  SEAT_CROSS_BEAM_X,
+  SEAT_RAIL_X,
+  SIDE_ARM_BOTTOM,
+  SIDE_ARM_END,
+  UPRIGHT_BOLT_HEIGHTS,
+  UPRIGHT_FOOT_X,
+  UPRIGHT_PLATE_BOLTS,
   capWasher,
   cornerBlock,
   crossBeam,
@@ -44,6 +59,7 @@ import {
   sidePostEndCap,
   upright,
   uprightEndCap,
+  uprightFaceX,
   uprightPlate,
   wheelDeck,
 } from './geometry'
@@ -94,13 +110,11 @@ const SHORT_WHEEL_DECK_BOLT: Layer[] = [
   ['D3', capBolt(20)],
 ]
 
-const SEAT_CROSS_BEAM_X = 440
-
 function frameParts(): Part[] {
   return [
     part('A2', 3, crossBeam, vector(SEAT_CROSS_BEAM_X, 80, 0)),
     ...SIDES.flatMap((side) => [
-      part('A1', 3, longRail, vector(715, 80, side * 270), { rotation: ALONG_X }),
+      part('A1', 3, longRail(side), vector(LONG_RAIL_X, 80, side * 270), { rotation: ALONG_X }),
       ...SLOT_HEIGHTS.flatMap((y) =>
         fasten(
           3,
@@ -149,7 +163,7 @@ function footParts(side: Side, toEnd: Side): Part[] {
   return [
     ...[-30, 30].flatMap((offset) => [
       nut('B26', 5, vector(x + offset, 0, z), DOWN, X),
-      ...fasten(7, vector(x + offset, -13, z), DOWN, FOOT_BOLT),
+      ...fasten(7, vector(x + offset, FOOT_BOLT_DEPTH - FOOT_PLATE_THICKNESS, z), DOWN, FOOT_BOLT, subassembly),
     ]),
     part('B21', 6, footPlate(mirrored), vector(x, 0, z), {
       rotation: rotationFromAxes(scale(X, side), Y),
@@ -174,14 +188,14 @@ function footParts(side: Side, toEnd: Side): Part[] {
 function seatRailParts(side: Side): Part[] {
   const z = side * 210
   return [
-    part('A5', 8, seatRail, vector(250, 180, z), {
-      approach: vector(0, 180, 0),
+    part('A5', 8, seatRail, vector(SEAT_RAIL_X, 180, z), {
+      approach: vector(0, 100, 0),
       rotation: ALONG_X,
       phase: Phase.Main,
     }),
     ...[20, SEAT_CROSS_BEAM_X].flatMap((x) => [
       nut('B20', 8, vector(x, RAIL_HEIGHT, z), Y, Z),
-      ...fasten(8, vector(x, 186, z), Y, CROSS_BEAM_BOLT),
+      ...fasten(8, vector(x, 186, z), Y, CROSS_BEAM_BOLT, undefined, { reach: 180 }),
     ]),
     part('B8', 8, seatRailEndCap, vector(-2.5, 180, z), {
       approach: vector(-80, 0, 0),
@@ -204,15 +218,15 @@ function pedalDeckParts(): Part[] {
       const outward = outwardFrom(side)
       const inward = inwardFrom(side)
       return [
-        part('C3', 9, deckBracket, vector(0, 0, side * 237.5), {
+        part('C3', 9, deckBracket(side), vector(0, 0, side * 237.5), {
           approach: scale(outward, 90),
           subassembly,
           phase: Phase.Main,
         }),
-        ...[1140, 1180, 1250, 1370].flatMap((x) =>
+        ...DECK_PROFILE_BOLTS_X.flatMap((x) =>
           fasten(9, vector(x, 208, side * 240), outward, DECK_PROFILE_BOLT, subassembly),
         ),
-        ...[1104, 1310].flatMap((x) => [
+        ...DECK_RAIL_BOLTS_X.flatMap((x) => [
           nut('C10', 10, vector(x, 140, side * 250), inward, X),
           ...fasten(10, vector(x, 140, side * 225), inward, DECK_RAIL_BOLT),
         ]),
@@ -221,7 +235,7 @@ function pedalDeckParts(): Part[] {
   ]
 }
 
-const UPRIGHT_FOOT = vector(961, 0, 320)
+const UPRIGHT_FOOT = vector(UPRIGHT_FOOT_X, 0, 320)
 const UPRIGHT_LENGTH = 850
 
 const onUpright = (along: number, forward: number, z: number) =>
@@ -250,29 +264,20 @@ function uprightParts(side: Side): Part[] {
     part(
       side === 1 ? 'B10' : 'B9',
       11,
-      uprightPlate,
+      uprightPlate(side === 1 ? -1 : 1),
       vector(UPRIGHT_FOOT.x - leanOffset(80), 80, side * 295),
       { approach: scale(inward, 80), subassembly, phase: Phase.Main },
     ),
-    ...[48, 118].flatMap((along) =>
-      [-40, 40].flatMap((forward) => [
-        nut(
-          'B20',
-          11,
-          onUpright(along, forward, side * 300),
-          inward,
-          LEAN_UP,
-          subassembly,
-        ),
-        ...fasten(11, onUpright(along, forward, side * 290), inward, PLATE_BOLT, subassembly),
-      ]),
-    ),
+    ...UPRIGHT_PLATE_BOLTS.flatMap(({ along, forward }) => [
+      nut('B20', 11, onUpright(along, forward, side * 300), inward, LEAN_UP, subassembly),
+      ...fasten(11, onUpright(along, forward, side * 290), inward, PLATE_BOLT, subassembly),
+    ]),
     ...SLOT_HEIGHTS.flatMap((y) =>
       [-80, 80].flatMap((offset) => {
         const x = UPRIGHT_FOOT.x - leanOffset(y) + offset
         return [
           nut('B20', 12, vector(x, y, side * 290), outward, X),
-          ...fasten(12, vector(x, y, side * 300), outward, RAIL_BOLT),
+          ...fasten(12, vector(x, y, side * 300), outward, RAIL_BOLT, subassembly),
         ]
       }),
     ),
@@ -281,43 +286,40 @@ function uprightParts(side: Side): Part[] {
 
 function wheelDeckParts(): Part[] {
   const along = 760
+  // The bolts wait inside the deck, so they come down with it.
+  const subassembly = { dockPage: 13, parkOffset: scale(LEAN_UP, 240) }
   return [
-    part('D1', 13, wheelDeck, onUpright(along, 0, 0), {
-      approach: scale(LEAN_UP, 240),
-      rotation: LEANING,
-      phase: Phase.Main,
-    }),
+    part('D1', 13, wheelDeck, onUpright(along, 0, 0), { rotation: LEANING, subassembly }),
     ...SIDES.flatMap((side) => {
       const inward = inwardFrom(side)
       return [
         nut('D5', 13, onUpright(along + 20, 40, side * 300), inward, LEAN_UP),
         nut('D5', 13, onUpright(along + 20, -40, side * 300), inward, LEAN_UP),
-        ...fasten(13, onUpright(along + 20, 40, side * 266), inward, LONG_WHEEL_DECK_BOLT),
-        ...fasten(13, onUpright(along + 20, -40, side * 292), inward, SHORT_WHEEL_DECK_BOLT),
+        ...fasten(13, onUpright(along + 20, 40, side * 266), inward, LONG_WHEEL_DECK_BOLT, subassembly),
+        ...fasten(13, onUpright(along + 20, -40, side * 292), inward, SHORT_WHEEL_DECK_BOLT, subassembly),
       ]
     }),
   ]
 }
 
 const SIDE_MOUNT_Z = 320
-const SIDE_ARM_BOTTOM = 470
+const SIDE_ARM_Y = SIDE_ARM_BOTTOM + 40
+const SIDE_ARM_LENGTH = 650
 const POST_FOOT = vector(300, 100, SIDE_MOUNT_Z)
-const POST_LENGTH = 320
-const POST_BOLTS_X = [182, 222]
-const ARM_BOLT_HEIGHTS = [490, 530]
+const INTO_BOX = { offset: vector(0, 0, 110), lift: 25.5 }
 
 const onPost = (along: number, forward: number, z = SIDE_MOUNT_Z) =>
   move(move(POST_FOOT, LEAN_UP, along), LEAN_FORWARD, forward).setZ(z)
 
 function sideArmParts(): Part[] {
-  const subassembly = { dockPage: 22, parkOffset: vector(0, 220, 0) }
+  const subassembly = { dockPage: 22, parkOffset: vector(-200, 90, 0) }
   const againstUpright = negate(LEAN_FORWARD)
   return [
-    part('B1', 19, sideArm, vector(377, 510, SIDE_MOUNT_Z), {
+    part('B1', 19, sideArm, vector(SIDE_ARM_END - SIDE_ARM_LENGTH / 2, SIDE_ARM_Y, SIDE_MOUNT_Z), {
       rotation: ALONG_X,
       subassembly,
     }),
-    part('B7', 19, sideArmEndCap, vector(49.5, 510, SIDE_MOUNT_Z), {
+    part('B7', 19, sideArmEndCap, vector(SIDE_ARM_END - SIDE_ARM_LENGTH - 2.5, SIDE_ARM_Y, SIDE_MOUNT_Z), {
       approach: vector(-90, 0, 0),
       subassembly,
       phase: Phase.EndCaps,
@@ -327,17 +329,35 @@ function sideArmParts(): Part[] {
       subassembly,
       phase: Phase.Main,
     }),
-    ...ARM_BOLT_HEIGHTS.flatMap((y) => {
-      const surface = vector(UPRIGHT_FOOT.x - leanOffset(y) - 60 / Math.cos(LEAN), y, SIDE_MOUNT_Z)
+    ...ARM_BOLT_HEIGHTS.flatMap((y) =>
+      fasten(19, vector(SIDE_ARM_END + BOX_WALL, y, SIDE_MOUNT_Z), X, SIDE_MOUNT_BOLT, subassembly, {
+        enterFrom: INTO_BOX,
+      }),
+    ),
+    ...UPRIGHT_BOLT_HEIGHTS.flatMap((y) => {
+      const surface = vector(uprightFaceX(y), y, SIDE_MOUNT_Z)
       return [
-        ...fasten(19, vector(710, y, SIDE_MOUNT_Z), X, SIDE_MOUNT_BOLT, subassembly),
         nut('B20', 21, surface, againstUpright, LEAN_UP),
-        ...fasten(22, move(surface, againstUpright, 8), againstUpright, SIDE_MOUNT_BOLT),
+        ...fasten(
+          22,
+          move(surface, againstUpright, BOX_WALL),
+          againstUpright,
+          SIDE_MOUNT_BOLT,
+          subassembly,
+          { enterFrom: INTO_BOX },
+        ),
       ]
     }),
     ...POST_BOLTS_X.flatMap((x) => [
       nut('B20', 19, vector(x, SIDE_ARM_BOTTOM, SIDE_MOUNT_Z), DOWN, X, subassembly),
-      ...fasten(22, vector(x, SIDE_ARM_BOTTOM - 8, SIDE_MOUNT_Z), DOWN, SIDE_MOUNT_BOLT),
+      ...fasten(
+        22,
+        vector(x, SIDE_ARM_BOTTOM - BOX_WALL, SIDE_MOUNT_Z),
+        DOWN,
+        SIDE_MOUNT_BOLT,
+        undefined,
+        { enterFrom: INTO_BOX },
+      ),
     ]),
   ]
 }
@@ -370,14 +390,21 @@ function sidePostParts(): Part[] {
     ...[-20, 20].flatMap((forward) => {
       const along = (140 - POST_FOOT.y - forward * Math.sin(LEAN)) / Math.cos(LEAN)
       return [
-        ...fasten(20, onPost(POST_LENGTH + 8, forward), LEAN_UP, SIDE_MOUNT_BOLT, subassembly),
+        ...fasten(
+          20,
+          onPost(POST_LENGTH + BOX_WALL, forward),
+          LEAN_UP,
+          SIDE_MOUNT_BOLT,
+          subassembly,
+          { enterFrom: INTO_BOX },
+        ),
         nut('B20', 20, onPost(along, forward, 300), inward, LEAN_UP, subassembly),
         ...fasten(20, onPost(along, forward, 290), inward, PLATE_BOLT, subassembly),
       ]
     }),
     ...[-60, 60].flatMap((offset) => [
       nut('B20', 21, vector(plateCenter + offset, 140, 290), Z, X),
-      ...fasten(21, vector(plateCenter + offset, 140, 300), Z, RAIL_BOLT),
+      ...fasten(21, vector(plateCenter + offset, 140, 300), Z, RAIL_BOLT, subassembly),
     ]),
   ]
 }

@@ -2,7 +2,7 @@
 import { Box3, DirectionalLight, OrthographicCamera, Vector3 } from 'three'
 import { assemblies, findAssembly } from '../assemblies'
 import { BUILD_SHEET, PARTS_COLUMNS, STEPS_COLUMNS } from '../assemblies/pictures'
-import { AssemblyModel } from '../scene/AssemblyModel'
+import { AssemblyModel, turnAngle } from '../scene/AssemblyModel'
 import { stepAim } from '../scene/BuildScene'
 import { OrbitCamera } from '../scene/OrbitCamera'
 import { SHOWCASE_VIEW } from '../scene/settings'
@@ -63,10 +63,10 @@ async function drawAssembly(model: AssemblyModel) {
   orbit.resize(640, 480, { left: 0, right: 0, top: 20, bottom: 20 })
   orbit.aimAt({ box: finishedBox, ...SHOWCASE_VIEW })
   orbit.jump()
-  floor.position.y = finishedBox.min.y - 1
   const { columns, count } = BUILD_SHEET
   await drawSheet('build.webp', [640, 480], columns, count, (index) => {
     model.poseBuild(index === count - 1 ? 1 : (index + 0.7) / (count - 0.5))
+    floor.position.y = model.lowestPoint() - 1
     renderer.render(scene, orbit.camera)
   })
 
@@ -74,11 +74,11 @@ async function drawAssembly(model: AssemblyModel) {
   orbit.resize(400, 300, { left: 0, right: 0, top: 16, bottom: 16 })
   await drawSheet('steps.webp', [400, 300], STEPS_COLUMNS, assembly.steps.length, (index) => {
     const stepNumber = index + 1
-    model.pivot.rotation.x = model.step(stepNumber).isFlipped ? Math.PI : 0
-    model.poseStep(stepNumber, 1, { isFocused: true })
+    model.pivot.rotation.x = turnAngle(model.step(stepNumber))
+    model.poseStep(stepNumber, 1)
     orbit.aimAt(stepAim(model, stepNumber, [1]))
     orbit.jump()
-    floor.position.y = model.boxOfStep(stepNumber, [1]).min.y - 1
+    floor.position.y = model.lowestPoint() - 1
     renderer.render(scene, orbit.camera)
   })
   orbit.dispose()

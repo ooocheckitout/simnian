@@ -100,7 +100,7 @@ export const steps: Step[] = [
       'Place the seat rails 78 mm from the profile ends. Line up the nuts and bolt the brackets from above. Manual step 5.',
     items: [item('SF-M8-16', FLAT_16, 'x4')],
     dimension: { from: [-40, 162, 212], to: [-40, 162, 290], label: '78.00 mm' },
-    phaseLabels: { [Phase.Dock]: 'Bring the profiles and rails together' },
+    phaseLabels: { [Phase.Dock]: 'Lower the seat rails into place' },
     viewDirection: [-0.8, 0.8, 0.5],
   },
   {

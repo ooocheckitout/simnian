@@ -8,6 +8,7 @@ Interactive, unofficial step-by-step 3D guides for assembling sim racing hardwar
 
 - `npm run dev` starts the dev server.
 - `npm run build` type-checks and builds to `dist`.
+- `npm run check:collisions` plays every Step frame by frame and fails if Parts go through each other or a slot-nut gets no bolt. Add `-- <id> [page]` to check one assembly or one Step.
 
 ## Add an assembly
 

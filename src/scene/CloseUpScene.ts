@@ -1,6 +1,6 @@
 import type { Phase } from '../assemblies/phases'
 import type { Assembly } from '../assemblies/types'
-import { AssemblyModel } from './AssemblyModel'
+import { AssemblyModel, turnAngle } from './AssemblyModel'
 import { CloseUpCamera, type View } from './closeUp'
 import { prefersReducedMotion } from './settings'
 import { createLitScene, createRenderer } from './studio'
@@ -57,7 +57,7 @@ export class CloseUpScene {
     const view = model.closeUpView(clip.stepNumber, clip.phase)
     if (this.isDisposed || !view) return model.dispose()
     model.pivot.visible = false
-    model.pivot.rotation.x = model.step(clip.stepNumber).isFlipped ? Math.PI : 0
+    model.pivot.rotation.x = turnAngle(model.step(clip.stepNumber))
     this.scene.add(model.pivot)
     this.clips.push({ ...clip, model, view })
     this.visibilityObserver.observe(clip.canvas)

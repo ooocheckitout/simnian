@@ -113,26 +113,35 @@ export const steps: Step[] = [
   },
   {
     page: 8.1,
-    title: 'Mount the side support and shifter plate',
+    title: 'Mount the side support',
     description:
-      'Bolt the arm to the upright and the sandwich plate to the rail. Then bolt on the shifter plate, which this drawing numbers 13. Manual step 4a.',
+      'Bolt the arm to the upright and the sandwich plate to the rail. This is the first half of manual step 4a.',
     items: [
-      item('9', 'Shifter plate', 'X1'),
       item('8 X 16', 'Bolt 8M', 'X2'),
       item('Countersunk', 'Countersunk bolt', 'X2'),
       item('T-Nut', 'T-Nut', 'X4'),
+    ],
+    phaseLabels: { [Phase.Dock]: 'Move the side support into place' },
+    viewDirection: [-0.7, 0.6, 0.9],
+  },
+  {
+    page: 8.2,
+    title: 'Mount the shifter plate',
+    description:
+      'Bolt the shifter plate to its bracket. This drawing numbers the plate 13. This is the other half of manual step 4a.',
+    items: [
+      item('9', 'Shifter plate', 'X1'),
       item('6 X 16', 'Bolt 6M', 'X2'),
       item('6M nut', 'Flange nut', 'X2'),
     ],
     phaseLabels: {
       [Phase.Main]: 'Position the shifter plate',
-      [Phase.Dock]: 'Move the side support into place',
       [Phase.LockNuts]: 'Tighten the flange nuts',
     },
     viewDirection: [-0.7, 0.6, 0.9],
   },
   {
-    page: 8.2,
+    page: 8.3,
     title: 'Add the feet and end caps',
     description:
       'Tilt the cockpit on one side. Screw three feet under each rail and press a cap on every open profile end. Manual step 4b.',
@@ -144,7 +153,8 @@ export const steps: Step[] = [
       item('T-Nut', 'T-Nut', 'X6'),
     ],
     phaseLabels: { [Phase.Main]: 'Screw in the feet' },
-    viewDirection: [-0.7, 0.35, 0.9],
+    viewDirection: [-0.7, 0.6, 0.9],
+    isOnItsSide: true,
     hasCloseUpFromBelow: true,
   },
   {

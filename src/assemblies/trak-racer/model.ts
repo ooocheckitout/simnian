@@ -1,5 +1,14 @@
 import type { BufferGeometry, Vector3 } from 'three'
-import { capBolt, flangeNut, flatBolt, lockWasher, slotNut, washer } from '../../scene/hardware'
+import {
+  SUNK_BRACKET_WALL,
+  capBolt,
+  flangeNut,
+  flatBolt,
+  lockWasher,
+  slotNut,
+  sunkCornerBracket,
+  washer,
+} from '../../scene/hardware'
 import { X, Y, move, negate, rotationFromAxes, rotationFromUp, scale, vector } from '../../scene/primitives'
 import {
   ALONG_X,
@@ -19,12 +28,20 @@ import {
 import { Phase } from '../phases'
 import type { Part, Subassembly } from '../types'
 import {
+  PEDAL_PLATE_BOLTS_X,
+  PEDAL_PLATE_BOLT_Z,
   PLATE_THICKNESS,
+  SLIDER_BASE,
+  SPACER_BOLT_X,
+  SPACER_THICKNESS,
+  WHEEL_ARM_X,
+  WHEEL_ARM_Y,
   WHEEL_SLOT_DROP,
   connectorBlock,
   connectorPlate,
   cornerBracketFor,
   frontLogoPlate,
+  frontTrimStrip,
   handle,
   logoBeam,
   pedalConnector,
@@ -126,7 +143,13 @@ const CAP_20: Layer = ['SH-M8-20', capBolt(20)]
 const CAP_25: Layer = ['SH-M8-25', capBolt(25)]
 const CAP_35: Layer = ['SH-M8-35', capBolt(35)]
 
-const BRACKET_KIT: BracketKit = { bracket: 'CB-40', nut: NUT, layers: [FLAT_16] }
+const BRACKET_KIT: BracketKit = {
+  bracket: 'CB-40',
+  nut: NUT,
+  layers: [FLAT_16],
+  geometry: sunkCornerBracket,
+  wall: SUNK_BRACKET_WALL,
+}
 
 const SEAT_RAIL_Z = 192
 const CROSS_BAR_X = 440
@@ -135,8 +158,6 @@ const FRONT_RAIL_Z = 270
 const FRONT_END = 1380
 const UPRIGHT_X = 1040
 const UPRIGHT_HEIGHT = 780
-const WHEEL_ARM_X = 930
-const WHEEL_ARM_Y = 690
 
 function slidIn(slotNutPart: Part, offset: Vector3): Part {
   return { ...slotNutPart, slotEntry: undefined, approach: offset }
@@ -162,14 +183,7 @@ export function buildTrakRacer({
   const middle = railHeight / 2
   const slotHeights = [20, railHeight - 20]
   const tallBracket = cornerBracketFor(railHeight)
-  const dockSeatOntoBars = pages.crossBars === pages.seatDock
-
-  const seatDock: Subassembly | undefined = dockSeatOntoBars
-    ? { dockPage: pages.seatDock, parkOffset: vector(0, 180, 0) }
-    : undefined
-  const barDock: Subassembly | undefined = dockSeatOntoBars
-    ? undefined
-    : { dockPage: pages.seatDock, parkOffset: vector(0, -200, 0) }
+  const seatDock: Subassembly = { dockPage: pages.seatDock, parkOffset: vector(0, 180, 0) }
 
   function seatRailParts(side: Side): Part[] {
     const z = side * SEAT_RAIL_Z
@@ -193,10 +207,6 @@ export function buildTrakRacer({
           },
           vector(x < 230 ? -120 : 120, 0, 0),
           scale(outwardFrom(side), 200),
-        ).map((piece) =>
-          piece.partNumber === NUT && piece.page === pages.crossBars
-            ? { ...piece, subassembly: barDock }
-            : piece,
         ),
       ),
       part('EC-40', pages.endCaps, seatRailEndCap, vector(-2.5, railHeight + 20, z), {
@@ -212,7 +222,14 @@ export function buildTrakRacer({
 
   function seatSliderParts(): Part[] {
     const top = railHeight + 40
-    const subassembly = { dockPage: pages.seatSliderDock, parkOffset: vector(0, 160, 0) }
+    const subassembly = {
+      dockPage: pages.seatSliderDock,
+      parkOffset: vector(0, 160, 0),
+      parent: seatDock,
+    }
+    // Bolts that wait while the sliders come down must come down with them.
+    const sliderBoltDock = (page: number) =>
+      page === pages.seatSliderDock ? subassembly : seatDock
     return [
       part(partNumbers.seatLever, pages.seatSliders, seatLever, vector(0, top + 14, 0), {
         approach: vector(160, 0, 0),
@@ -231,25 +248,34 @@ export function buildTrakRacer({
             vector(230, top, z),
             { subassembly },
           ),
-          slidIn(nut(NUT, pages.seatSliderDock, rear, Y, X), vector(-120, 0, 0)),
-          slidIn(nut(NUT, pages.sliderFrontNuts, front, Y, X), vector(120, 0, 0)),
-          ...fasten(pages.sliderRearBolts, move(rear, Y, 9), Y, sliderBolt),
-          ...fasten(pages.sliderFrontBolts, move(front, Y, 9), Y, sliderBolt),
+          slidIn(nut(NUT, pages.seatSliderDock, rear, Y, X, seatDock), vector(-120, 0, 0)),
+          slidIn(nut(NUT, pages.sliderFrontNuts, front, Y, X, seatDock), vector(120, 0, 0)),
+          ...fasten(
+            pages.sliderRearBolts,
+            move(rear, Y, SLIDER_BASE),
+            Y,
+            sliderBolt,
+            sliderBoltDock(pages.sliderRearBolts),
+          ),
+          ...fasten(
+            pages.sliderFrontBolts,
+            move(front, Y, SLIDER_BASE),
+            Y,
+            sliderBolt,
+            sliderBoltDock(pages.sliderFrontBolts),
+          ),
         ]
       }),
     ]
   }
 
   const crossBarParts = (): Part[] => [
-    part(partNumbers.logoBeam, pages.crossBars, logoBeam(railHeight), vector(20, middle, 0), {
-      subassembly: barDock,
-    }),
+    part(partNumbers.logoBeam, pages.crossBars, logoBeam(railHeight), vector(20, middle, 0)),
     part(
       partNumbers.crossBar,
       pages.crossBars,
       railProfile(railHeight, 580),
       vector(CROSS_BAR_X, middle, 0),
-      { subassembly: barDock },
     ),
   ]
 
@@ -382,8 +408,10 @@ export function buildTrakRacer({
         phase: Phase.Main,
       }),
       ...slotHeights.flatMap((y) => [
-        ...fasten(page, vector(36, y, side * SIDE_RAIL_Z), SEATWARD, [FLAT_20]),
-        ...fasten(page, vector(20, y, side * 294), outward, [FLAT_20]),
+        ...fasten(page, vector(36, y, side * SIDE_RAIL_Z), SEATWARD, [FLAT_20], undefined, {
+          half: 1,
+        }),
+        ...fasten(page, vector(20, y, side * 294), outward, [FLAT_20], undefined, { half: 2 }),
       ]),
     ]
   }
@@ -419,7 +447,7 @@ export function buildTrakRacer({
             return [
               slidIn(
                 nut(NUT, pages.uprights, onUpright, facing, Y, subassembly),
-                vector(0, -y - 90, 0),
+                vector(0, -railHeight - 70, 0),
               ),
               ...fasten(
                 pages.uprights,
@@ -430,9 +458,15 @@ export function buildTrakRacer({
               ),
               slidIn(
                 nut(NUT, pages.uprightDock, onRail, outward, X),
-                vector(FRONT_END + 80 - onRail.x, 0, 0),
+                vector(FRONT_END + 80 - (UPRIGHT_X - 80), 0, 0),
               ),
-              ...fasten(pages.uprightDock, move(onRail, outward, 4), outward, [FLAT_16]),
+              ...fasten(
+                pages.uprightDock,
+                move(onRail, outward, 4),
+                outward,
+                [FLAT_16],
+                subassembly,
+              ),
             ]
           }),
         ]
@@ -444,7 +478,7 @@ export function buildTrakRacer({
     const isAbove = pedalPlatePosition === 'above'
     const base = isAbove ? railHeight + 35 : 5
     const away = isAbove ? DOWN : Y
-    const subassembly = { dockPage: pages.pedalDock, parkOffset: vector(460, 60, 0) }
+    const subassembly = { dockPage: pages.pedalDock, parkOffset: vector(460, 0, 0) }
     const heightOf = (y: number) => base + away.y * y
     const handles = isAbove
       ? [
@@ -457,10 +491,12 @@ export function buildTrakRacer({
         ]
     const oriented = (geometry: BufferGeometry) =>
       isAbove ? geometry.clone().rotateX(Math.PI) : geometry
-    const side = oriented(pedalSide)
+    // Turning the plate over for the upper mount also swaps its faces.
+    const outsideOf = (railSide: Side) => (isAbove ? otherSide(railSide) : railSide)
+    const handleHoles = handles.map(({ x, y }): [number, number] => [x, away.y * (y - base)])
     return [
-      part(partNumbers.pedalPlate, pages.pedalPlate, pedalPlate, vector(0, heightOf(-2.5), 0), {
-        approach: scale(away, -160),
+      part(partNumbers.pedalPlate, pages.pedalPlate, pedalPlate(isAbove ? -1 : 1), vector(0, heightOf(-2.5), 0), {
+        approach: scale(away, -70),
         subassembly,
         phase: Phase.Main,
       }),
@@ -470,11 +506,11 @@ export function buildTrakRacer({
           part(
             partNumbers.pedalConnector,
             pages.pedalSides,
-            oriented(pedalConnector(isAbove ? otherSide(railSide) : railSide)),
+            oriented(pedalConnector(outsideOf(railSide), pedalSideBoltsX)),
             vector(0, base, railSide * 242),
             { subassembly },
           ),
-          part(partNumbers.pedalSide, pages.pedalSides, side, vector(0, base, railSide * 246.5), {
+          part(partNumbers.pedalSide, pages.pedalSides, oriented(pedalSide(outsideOf(railSide), handleHoles)), vector(0, base, railSide * 246.5), {
             approach: scale(inward, -90),
             subassembly,
             phase: Phase.Main,
@@ -494,15 +530,15 @@ export function buildTrakRacer({
               phase: Phase.LockNuts,
             }),
           ]),
-          ...[985, 1015, 1165, 1315, 1345].flatMap((x) => [
+          ...PEDAL_PLATE_BOLTS_X.flatMap((x) => [
             ...fasten(
               pages.pedalPlate,
-              vector(x, heightOf(-5), railSide * 218),
+              vector(x, heightOf(-5), railSide * PEDAL_PLATE_BOLT_Z),
               negate(away),
               [FLAT_20],
               subassembly,
             ),
-            part('NF-M8', pages.pedalPlate, flangeNut, vector(x, heightOf(4), railSide * 218), {
+            part('NF-M8', pages.pedalPlate, flangeNut, vector(x, heightOf(4), railSide * PEDAL_PLATE_BOLT_Z), {
               approach: scale(away, 80),
               rotation: rotationFromUp(away),
               subassembly,
@@ -531,7 +567,7 @@ export function buildTrakRacer({
 
   const frontLogoParts = (): Part[] => [
     part('FLP', pages.frontLogoPlate, frontLogoPlate(railHeight), vector(FRONT_END + 4, 0, 0), {
-      approach: vector(140, 0, 0),
+      approach: vector(70, 0, 0),
       phase: Phase.Main,
     }),
     ...SIDES.flatMap((side) =>
@@ -565,16 +601,16 @@ export function buildTrakRacer({
       part(
         partNumbers.wheelMountPlate,
         pages.wheelArms,
-        wheelMountPlate,
+        wheelMountPlate(side),
         vector(0, 0, side * (290 - PLATE_THICKNESS / 2)),
         { approach: scale(outward, 90), subassembly, phase: Phase.Main },
       ),
       part(
         partNumbers.wheelInnerPlate,
         pages.wheelInnerPlates,
-        wheelInnerPlate,
+        wheelInnerPlate(otherSide(side)),
         vector(0, 0, side * (armEnd - PLATE_THICKNESS / 2)),
-        { approach: scale(inward, 90), subassembly, phase: Phase.Main },
+        { approach: scale(inward, 25), subassembly, phase: Phase.Main },
       ),
       ...[-40, 0, 40].flatMap((offset) => [
         ...fasten(
@@ -590,19 +626,26 @@ export function buildTrakRacer({
           inward,
           [FLAT_20],
           subassembly,
+          // The two arms face each other, so there is little room between them.
+          { reach: 60 },
         ),
       ]),
       part(
         partNumbers.wheelSpacer,
         pages.wheelSpacers,
         wheelSpacer,
-        vector(0, 0, side * (innerFace - 3)),
+        vector(0, 0, side * (innerFace - SPACER_THICKNESS / 2)),
         { approach: scale(inward, 80), subassembly, phase: Phase.Main },
       ),
       ...[-40, 40].flatMap((offset) =>
         fasten(
           pages.wheelSpacers,
-          vector(970, WHEEL_ARM_Y + offset, side * armEnd),
+          // The screw stops flush with the spacer, as the manual asks.
+          vector(
+            SPACER_BOLT_X,
+            WHEEL_ARM_Y + offset,
+            side * (armEnd + 25 - PLATE_THICKNESS - SPACER_THICKNESS),
+          ),
           outward,
           [CAP_25],
           subassembly,
@@ -615,13 +658,13 @@ export function buildTrakRacer({
         ].flatMap(({ x, y }) => [
           slidIn(
             nut(NUT, dockPage, vector(x, y - drop, side * 290), inward, Y),
-            vector(0, UPRIGHT_HEIGHT + 70 - y + drop, 0),
+            vector(0, UPRIGHT_HEIGHT + 70 - y + WHEEL_SLOT_DROP, 0),
           ),
           ...fasten(dockPage, vector(x, y - drop, side * plateFace), inward, [
             FLAT_WASHER,
             LOCK_WASHER,
             CAP_25,
-          ]),
+          ], subassembly),
         ]),
       ),
     ]
@@ -639,7 +682,7 @@ export function buildTrakRacer({
       strip(seat, trimStrip(460), vector(230, railHeight + 20, side * (SEAT_RAIL_Z + 19))),
       ...slotHeights.flatMap((y) => [
         strip(sideTrim, trimStrip(500), vector(290, y, side * 329)),
-        strip(front, trimStrip(780), vector(990, y, side * 289)),
+        strip(front, frontTrimStrip, vector(990, y, side * 289)),
       ]),
     ]
   }

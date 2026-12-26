@@ -3,14 +3,19 @@ import {
   X,
   Z,
   box,
+  countersink,
   cut,
   drill,
   extrude,
-  extrudeAlong,
+  hole,
   merge,
   negate,
+  orient,
+  plate,
   polygon,
   rectangle,
+  vector,
+  type Face,
   type Hole,
   type Point2,
 } from '../../scene/primitives'
@@ -27,8 +32,19 @@ export const uprightEndCap = box(120, 3, 40)
 export const seatRailEndCap = box(3, 40, 40)
 export const postEndCap = box(40, 3, 40)
 
-export const uprightPlate = extrude(polygon(rectangle(-100, -80, 100, 80)), 10)
-export const postPlate = extrude(polygon(rectangle(-60, -20, 60, 20)), 10)
+/** The bolts to the upright have their heads inside, the bolts to the rail outside. */
+export const uprightPlate = (outside: Face) =>
+  plate(polygon(rectangle(-100, -80, 100, 80)), 10, [
+    ...[-40, 40].flatMap((x) =>
+      [-40, 40].map((y) => countersink(x, y, outside === 1 ? -1 : 1)),
+    ),
+    ...[-82, 82].flatMap((x) => [-60, 60].map((y) => countersink(x, y, outside))),
+  ])
+export const postPlate = plate(polygon(rectangle(-60, -20, 60, 20)), 10, [
+  countersink(0, 0, -1),
+  countersink(-42, 0, 1),
+  countersink(42, 0, 1),
+])
 
 export const foot = revolve([
   [0, -22],
@@ -83,16 +99,24 @@ export const shifterPlate = merge([
   extrude(shifterSlots.reduce(cut, polygon(rectangle(400, 346, 600, 496))), 5)
     .rotateX(Math.PI / 2)
     .translate(0, SHIFTER_PLATE_Y + 2.5, 0),
-  box(200, 32, 5).translate(500, SHIFTER_PLATE_Y - 16, 348.5),
+  plate(polygon(rectangle(400, SHIFTER_PLATE_Y - 32, 600, SHIFTER_PLATE_Y)), 5, [
+    hole(415, 422, 3.3),
+    hole(585, 422, 3.3),
+  ]).translate(0, 0, 348.5),
 ])
 
 const wheelBaseHoles = [-90, -55, -20, 20, 55, 90].flatMap((x) =>
   [15, 60, 105].map((y): Hole => [x, y, 4.5]),
 )
 
+export const WHEEL_DECK_BOLTS = [
+  { x: -40, y: -20 },
+  { x: 40, y: -65 },
+]
+
 export const wheelDeck = merge([
-  extrudeAlong(
-    drill(
+  orient(
+    extrude(drill(
       polygon([
         [-300, -30],
         [300, -30],
@@ -102,13 +126,13 @@ export const wheelDeck = merge([
         [-300, 40],
       ]),
       ...wheelBaseHoles,
-    ),
-    6,
+    ), 6),
     Z,
     negate(X),
+    vector(-3, 0, 0),
   ),
   ...[1, -1].map((side) =>
-    extrude(
+    plate(
       polygon([
         [-60, -75],
         [40, -90],
@@ -117,11 +141,21 @@ export const wheelDeck = merge([
         [-60, 6],
       ]),
       6,
+      WHEEL_DECK_BOLTS.map(({ x, y }) => hole(x, y)),
     ).translate(0, 0, side * 297),
   ),
 ])
 
-export const pedalBracket = extrude(
+export const TRAY_TILT = Math.atan2(78, 326)
+export const TRAY_BOLTS = [45, 85, 180, 220, 260, 300]
+
+/** A point on the middle line of the tilted tray. */
+export const onTray = (forward: number): Point2 => [
+  1012 + forward * Math.cos(TRAY_TILT) + 22 * Math.sin(TRAY_TILT),
+  212 + forward * Math.sin(TRAY_TILT) - 22 * Math.cos(TRAY_TILT),
+]
+
+export const pedalBracket = (outside: Face) => plate(
   polygon([
     [1012, 212],
     [1338, 290],
@@ -135,6 +169,10 @@ export const pedalBracket = extrude(
     [1022, 172],
   ]),
   8,
+  [
+    ...[1135, 1210].flatMap((x) => [60, 140].map((y) => hole(x, y))),
+    ...TRAY_BOLTS.map((forward) => countersink(...onTray(forward), outside)),
+  ],
 )
 
 export const frontTrayProfile = profile(160, 484)

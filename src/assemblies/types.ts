@@ -29,12 +29,16 @@ export interface Step {
   isFinished?: boolean
   isFocused?: boolean
   isFlipped?: boolean
+  /** Lies on its left side, so the underside faces the viewer. */
+  isOnItsSide?: boolean
   hasCloseUpFromBelow?: boolean
 }
 
 export interface Subassembly {
   dockPage: number
   parkOffset: Vector3
+  /** The larger Subassembly this one docks into, when that is still parked. */
+  parent?: Subassembly
 }
 
 export interface SlotEntry {
@@ -50,6 +54,10 @@ export interface Part {
   rotation: Quaternion
   phase?: Phase
   approach?: Vector3
+  /** The offset where the Approach turns, for a Part that enters a bracket from the side. */
+  approachTurn?: Vector3
+  /** Moves in the first or the second half of its Phase, when both at once would collide. */
+  half?: 1 | 2
   slotEntry?: SlotEntry
   subassembly?: Subassembly
 }

@@ -65,7 +65,6 @@ export class ShowcaseScene {
     this.model?.pivot.removeFromParent()
     this.model = model
     this.scene.add(model.pivot)
-    this.floor.position.y = model.finishedBox.min.y - 1
     this.progress = this.startProgress(model)
     this.rest = REST_TIME
     this.orbit.aimAt({ box: model.finishedBox, ...SHOWCASE_VIEW })
@@ -111,7 +110,7 @@ export class ShowcaseScene {
 
   private startProgress(model: AssemblyModel) {
     const { heldStep } = this.options
-    if (heldStep) return Math.min(0.99, (heldStep - 2 + 0.45) / (model.lastBuildStep - 1))
+    if (heldStep) return Math.min(0.99, model.buildPosition(heldStep))
     return prefersReducedMotion ? 1 : 0
   }
 
@@ -147,6 +146,7 @@ export class ShowcaseScene {
     if (!this.model) return
     this.needsRender = false
     this.model.poseBuild(this.progress)
+    this.floor.position.y = this.model.lowestPoint() - 1
     this.renderer.render(this.scene, this.orbit.camera)
     this.options.onProgress(this.progress)
   }

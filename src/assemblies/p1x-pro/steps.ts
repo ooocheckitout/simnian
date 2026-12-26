@@ -185,7 +185,7 @@ export const steps: Step[] = [
       item('D4', WASHER, '4X'),
       item('D5', SLOT_NUT, '4X'),
     ],
-    phaseLabels: { [Phase.Main]: 'Lower the wheel deck into place' },
+    phaseLabels: { [Phase.Dock]: 'Lower the wheel deck into place' },
     viewDirection: [-0.7, 0.7, 0.6],
   },
   {
@@ -243,7 +243,7 @@ export const steps: Step[] = [
     description:
       'Rest the arm on the post and against the upright. Bolt it from below and at the upright, two bolts each.',
     items: [item('B14', 'M8 X 25', '4X'), item('B19', WASHER, '4X')],
-    phaseLabels: { [Phase.Dock]: 'Lower the arm into place' },
+    phaseLabels: { [Phase.Dock]: 'Move the arm into place' },
     viewDirection: [-0.7, 0.35, 0.9],
   },
   {

@@ -14,9 +14,9 @@ import { PHASE_DETAILS, Phase } from '../assemblies/phases'
 import type { Assembly, Part, Step } from '../assemblies/types'
 import type { View } from './closeUp'
 import { placePart } from './placement'
-import { move, vector } from './primitives'
+import { X, move, vector } from './primitives'
 import { CURRENT_MATERIAL, FINISH_MATERIALS, createPartMesh, edgesOf, finishOf } from './studio'
-import { createTimeline, type Timeline } from './timeline'
+import { createTimeline, docksOn, partsInStep, partsOnFrame, type Timeline } from './timeline'
 
 const DIMENSION_WIDTH = 7
 const DIMENSION_TICK = 60
@@ -34,8 +34,6 @@ function createRuler() {
 }
 
 export interface Pose {
-  /** Shows only the Parts of a focused Step. */
-  isFocused?: boolean
   /** Hides the Parts of this Step that move in a later Phase. */
   upTo?: Phase
   /** Marks only the Parts that move in this Phase. */
@@ -45,6 +43,12 @@ export interface Pose {
   /** Seat gap in millimetres, for assemblies with adjustable seat rails. */
   seatGap?: number
 }
+
+const partBox = new Box3()
+
+/** How far the whole Model is turned around its X axis in this Step. */
+export const turnAngle = ({ isFlipped, isOnItsSide }: Step) =>
+  isFlipped ? Math.PI : isOnItsSide ? -Math.PI / 2 : 0
 
 const facingOf = (part: Part) => part.slotEntry?.normal ?? part.approach?.clone().normalize()
 
@@ -59,6 +63,10 @@ export class AssemblyModel {
   readonly timelines: Timeline[]
   readonly finishedBox: Box3
   readonly dimensionCenter = vector(0, 0, 0)
+
+  /** What poseBuild plays: the Steps that change something on the frame, with the Parts to show. */
+  private readonly buildSteps: { stepNumber: number; shown: Set<Part> }[]
+  private readonly shownInStep: Set<Part>[]
 
   private readonly group = new Group()
   private readonly probe = new Object3D()
@@ -83,6 +91,12 @@ export class AssemblyModel {
     this.timelines = assembly.steps.map((step) =>
       createTimeline(parts, step.isFinished ? Infinity : step.page),
     )
+    this.shownInStep = assembly.steps.map((step) => new Set(partsInStep(parts, step)))
+    this.buildSteps = assembly.steps.flatMap((step, index) => {
+      const shown = partsOnFrame(parts, step.page)
+      const hasWork = !step.isFinished && shown.some((part) => this.isCurrent(part, step))
+      return hasWork ? [{ stepNumber: index + 1, shown: new Set(shown) }] : []
+    })
     this.rendered = parts.map((part) => {
       let edges = this.edges.get(part.geometry)
       if (!edges) {
@@ -101,9 +115,10 @@ export class AssemblyModel {
     for (const part of parts) this.finishedBox.union(this.boxOfPart(part, finished, 1))
   }
 
-  get lastBuildStep() {
-    const { steps } = this.assembly
-    return steps.at(-1)!.isFinished ? steps.length - 1 : steps.length
+  /** Where poseBuild is in the middle of this Step, or of the next one that changes the frame. */
+  buildPosition(stepNumber: number) {
+    const index = this.buildSteps.findIndex((step) => step.stepNumber >= stepNumber)
+    return index < 0 ? 1 : (index + 0.45) / this.buildSteps.length
   }
 
   step(stepNumber: number): Step {
@@ -120,11 +135,11 @@ export class AssemblyModel {
     const timeline = this.timeline(stepNumber)
     const box = new Box3()
     for (const part of this.parts) {
-      if (!this.isShown(part, step, true)) continue
+      if (!this.shownInStep[stepNumber - 1]!.has(part)) continue
       for (const progress of progresses) box.union(this.boxOfPart(part, timeline, progress))
     }
     if (box.isEmpty()) return this.finishedBox.clone()
-    if (!step.isFlipped) return box
+    if (!turnAngle(step)) return box
     return new Box3().setFromPoints([this.toWorld(box.min, step), this.toWorld(box.max, step)])
   }
 
@@ -132,11 +147,11 @@ export class AssemblyModel {
   poseStep(stepNumber: number, progress: number, pose: Pose = {}) {
     const step = this.step(stepNumber)
     const timeline = this.timeline(stepNumber)
-    const { isFocused = false, upTo, markedPhase, markedPartNumber, seatGap } = pose
+    const { upTo, markedPhase, markedPartNumber, seatGap } = pose
     for (const { part, mesh, material } of this.rendered) {
       const isOwn = part.page === step.page
       mesh.visible =
-        this.isShown(part, step, isFocused) &&
+        this.shownInStep[stepNumber - 1]!.has(part) &&
         !(upTo !== undefined && isOwn && (part.phase ?? 0) > upTo)
       if (!mesh.visible) continue
       placePart(mesh, part, timeline, step.isFinished ? 1 : progress)
@@ -159,13 +174,13 @@ export class AssemblyModel {
    */
   poseBuild(position: number) {
     this.showDimension(undefined)
-    const last = this.lastBuildStep
-    const at = 2 + (last - 1) * position
-    const stepNumber = Math.min(last, Math.floor(at))
+    const at = this.buildSteps.length * position
+    const index = Math.min(this.buildSteps.length - 1, Math.floor(at))
+    const { stepNumber, shown } = this.buildSteps[index]!
     const step = this.step(stepNumber)
-    const progress = Math.min(1, (at - stepNumber) * 1.25)
+    const progress = Math.min(1, (at - index) * 1.25)
     for (const { part, mesh, material } of this.rendered) {
-      mesh.visible = part.page <= step.page && (part.subassembly?.dockPage ?? 0) <= step.page
+      mesh.visible = shown.has(part)
       mesh.material = position < 1 && this.isCurrent(part, step) ? CURRENT_MATERIAL : material
       placePart(mesh, part, this.timeline(stepNumber), progress)
     }
@@ -200,6 +215,18 @@ export class AssemblyModel {
     return true
   }
 
+  /** Height of the lowest visible Part as posed now. The floor stays under it. */
+  lowestPoint() {
+    this.pivot.updateMatrixWorld()
+    let lowest = Infinity
+    for (const { part, mesh } of this.rendered) {
+      if (!mesh.visible) continue
+      partBox.copy(part.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld)
+      lowest = Math.min(lowest, partBox.min.y)
+    }
+    return Number.isFinite(lowest) ? lowest : this.finishedBox.min.y
+  }
+
   localToWorld(point: Vector3) {
     return this.group.localToWorld(point.clone())
   }
@@ -208,7 +235,7 @@ export class AssemblyModel {
   closeUpView(stepNumber: number, phase: Phase): View | undefined {
     const step = this.step(stepNumber)
     const viewDirection = vector(...step.viewDirection).normalize()
-    const towardsViewer = this.turn(viewDirection, step)
+    const towardsViewer = this.turnBack(viewDirection, step)
     const moving = this.parts.filter((part) => part.page === step.page && part.phase === phase)
     const facing = moving.filter((part) => (facingOf(part)?.dot(towardsViewer) ?? 0) > 0.15)
     const candidates = facing.length ? facing : moving
@@ -248,13 +275,8 @@ export class AssemblyModel {
     return dimension ? Math.abs(dimension.to[2] - dimension.from[2]) : 0
   }
 
-  private isShown(part: Part, step: Step, isFocused: boolean) {
-    if (step.isFinished) return true
-    return isFocused && step.isFocused ? part.page === step.page : part.page <= step.page
-  }
-
   private isCurrent(part: Part, step: Step) {
-    return part.page === step.page || part.subassembly?.dockPage === step.page
+    return part.page === step.page || docksOn(part, step.page)
   }
 
   private boxOfPart(part: Part, timeline: Timeline, progress: number) {
@@ -264,12 +286,18 @@ export class AssemblyModel {
   }
 
   private toWorld(point: Vector3, step: Step) {
-    return step.isFlipped
-      ? vector(point.x, 2 * this.assembly.flipAxisHeight - point.y, -point.z)
-      : point.clone()
+    const axisHeight = this.assembly.flipAxisHeight
+    const turned = this.turn(vector(point.x, point.y - axisHeight, point.z), step)
+    return turned.setY(turned.y + axisHeight)
   }
 
+  /** Turns a direction from the Model into the world. */
   private turn(direction: Vector3, step: Step) {
-    return step.isFlipped ? vector(direction.x, -direction.y, -direction.z) : direction.clone()
+    return direction.clone().applyAxisAngle(X, turnAngle(step))
+  }
+
+  /** Turns a direction from the world into the Model. */
+  private turnBack(direction: Vector3, step: Step) {
+    return direction.clone().applyAxisAngle(X, -turnAngle(step))
   }
 }

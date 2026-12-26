@@ -44,22 +44,38 @@ function applySlotEntry(target: Object3D, { normal, across }: SlotEntry, progres
 
 const remaining = (progress: number) => 1 - MathUtils.smoothstep(progress, 0, 1)
 
+/** Progress within the first or the second half. */
+const inHalf = (progress: number, half: 1 | 2) =>
+  MathUtils.clamp(progress * 2 - (half - 1), 0, 1)
+
+function applyApproach(target: Object3D, { approach, approachTurn }: Part, progress: number) {
+  if (!approach) return
+  if (!approachTurn) {
+    target.position.addScaledVector(approach, remaining(progress))
+    return
+  }
+  const toTurn = remaining(inHalf(progress, 1))
+  target.position
+    .addScaledVector(approach, toTurn)
+    .addScaledVector(approachTurn, remaining(inHalf(progress, 2)) - toTurn)
+}
+
 export function placePart(target: Object3D, part: Part, timeline: Timeline, progress: number) {
   const { page } = timeline
   target.position.copy(part.position)
   target.quaternion.copy(part.rotation)
 
-  if (part.subassembly && page <= part.subassembly.dockPage) {
+  for (let dock = part.subassembly; dock; dock = dock.parent) {
+    if (page > dock.dockPage) continue
     const parked =
-      page < part.subassembly.dockPage
-        ? 1
-        : remaining(phaseProgress(timeline, Phase.Dock, progress))
-    target.position.addScaledVector(part.subassembly.parkOffset, parked)
+      page < dock.dockPage ? 1 : remaining(phaseProgress(timeline, Phase.Dock, progress))
+    target.position.addScaledVector(dock.parkOffset, parked)
   }
 
   if (part.page !== page || part.phase === undefined) return
 
-  const travelled = phaseProgress(timeline, part.phase, progress)
+  const phaseTravelled = phaseProgress(timeline, part.phase, progress)
+  const travelled = part.half ? inHalf(phaseTravelled, part.half) : phaseTravelled
   if (part.slotEntry) applySlotEntry(target, part.slotEntry, travelled)
-  if (part.approach) target.position.addScaledVector(part.approach, remaining(travelled))
+  applyApproach(target, part, travelled)
 }
