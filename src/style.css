@@ -1,1 +1,55 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  --color-ink: #1d2320;
+  --color-mute: #5d6662;
+  --color-paper: #f4f6f4;
+  --color-sheet: #fff;
+  --color-line: #c9d0cc;
+  --color-accent: #1f8a3b;
+  --color-accent-dark: #176d2e;
+  --color-focus: #7bc48c;
+  --color-tint: #e3f2e6;
+  --color-highlight: #f2a33a;
+}
+
+@custom-variant compact {
+  @media (max-width: 599px), (max-height: 480px) {
+    @slot;
+  }
+}
+
+@custom-variant split {
+  @media (orientation: landscape) and (min-width: 600px), (min-width: 1100px) {
+    @slot;
+  }
+}
+
+@custom-variant roomy {
+  @media (orientation: landscape) and (min-width: 900px) and (min-height: 481px) {
+    @slot;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink leading-[1.45];
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-focus;
+  }
+}
+
+@utility control {
+  @apply min-h-11 border-[1.5px] border-ink bg-sheet px-3.5 enabled:cursor-pointer disabled:opacity-35 compact:px-3;
+}
+
+@utility cut-corners {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  background:
+    linear-gradient(45deg, var(--color-ink) 9.5px, transparent 10px),
+    linear-gradient(225deg, var(--color-ink) 9.5px, transparent 10px),
+    var(--color-sheet);
+}

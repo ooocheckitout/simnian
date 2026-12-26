@@ -1,0 +1,80 @@
+# Simnian
+
+Interactive, unofficial step-by-step 3D guides for assembling sim racing hardware.
+
+## Guide
+
+**Assembly**:
+A product the user builds by following a guide, such as the Sim-Lab GT1-EVO.
+_Avoid_: Rig, cockpit, product, project
+
+**Manual**:
+The manufacturer's original PDF. Every label, quantity and quote comes from it verbatim.
+_Avoid_: Instructions, booklet
+
+**Page**:
+A page number in the Manual. It identifies a Step and orders everything in the Model.
+
+**Step**:
+One stage of an Assembly, based on exactly one Page. Users see its position in the guide as the step number.
+_Avoid_: Stage, slide
+
+**Finished Step**:
+A Step that shows the complete Assembly with no animation, such as the opening and closing Steps.
+
+**Step Item**:
+One row of a Step's list: label and quantity, with a Part Number when the Manual gives one.
+_Avoid_: Material, component
+
+**Dimension**:
+A distance the user must measure, drawn as a line on the Model.
+_Avoid_: Measure, ruler
+
+## Model
+
+**Model**:
+All the Parts of an Assembly, in millimetres. X runs from seat to pedals, Y up, Z to the driver's right.
+
+**Part**:
+One physical piece in the Model. It appears on a Page and moves in one Phase.
+_Avoid_: Component, mesh, object
+
+**Part Number**:
+The Manual's identifier for a kind of Part, such as `A17`. Many Parts share one Part Number.
+_Avoid_: ID, SKU
+
+**Approach**:
+The offset from which a Part travels to its final position.
+
+**Slot Entry**:
+The tilting path a slot-nut follows into a profile slot, used instead of an Approach.
+
+**Subassembly**:
+Parts built together away from the frame at a park offset until their dock Page.
+_Avoid_: Group, module
+
+**Dock**:
+The moment a Subassembly moves from its park offset into the frame.
+
+## Playback
+
+**Phase**:
+One kind of action within a Step, such as adding washers or tightening bolts. Phases always run in the same order.
+_Avoid_: Action, stage
+
+**Timeline**:
+The Phases that occur in one Step, with their share of its duration.
+
+**Progress**:
+The position in a Timeline, from 0 (Parts laid out) to 1 (Step built).
+
+**Callout**:
+A Part Number label joined to its Part by a leader line.
+_Avoid_: Tag, tooltip
+
+**Close-up**:
+The inset that magnifies one small Part of the running Phase.
+_Avoid_: Zoom
+
+**Focus**:
+Framing only the Parts of the current Step and fading the rest.
