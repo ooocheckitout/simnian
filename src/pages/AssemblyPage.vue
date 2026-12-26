@@ -68,7 +68,15 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  document.title = `${props.assembly.name} assembly, step by step`
+  // Search text says "rig", the word people search for.
+  const { manufacturer, name, steps } = props.assembly
+  document.title = `${manufacturer} ${name} sim rig assembly guide | Simnian`
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute(
+      'content',
+      `Build your ${manufacturer} ${name} sim racing rig in ${steps.length} steps. Watch every part move into place in 3D, with exact part labels, quantities and tools from the manual.`,
+    )
   window.addEventListener('keydown', handleKeydown)
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
@@ -76,6 +84,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 
 <template>
   <main class="flex h-dvh flex-col overflow-clip text-[17px] leading-[1.4] wide:flex-row">
+    <Teleport to="head">
+      <link rel="canonical" :href="`https://simnian.com/${assembly.id}`" />
+    </Teleport>
     <section
       aria-label="3D model"
       class="relative min-h-0 min-w-0 flex-[0_0_46%] overflow-hidden bg-stage wide:flex-1"

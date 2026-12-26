@@ -4,7 +4,8 @@ import CloseUpShowcase from '../components/CloseUpShowcase.vue'
 import ShowcaseHero from '../components/ShowcaseHero.vue'
 import { savedBuilds } from '../progress'
 
-document.title = 'Simnian'
+// Same as the title in index.html.
+document.title = 'Sim rig assembly guides: Sim-Lab, Trak Racer, GT Omega'
 
 const builds = savedBuilds()
 </script>
