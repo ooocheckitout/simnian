@@ -5,7 +5,7 @@ import { CloseUpCamera, type View } from './closeUp'
 import { prefersReducedMotion } from './settings'
 import { createLitScene, createRenderer } from './studio'
 
-export interface Clip {
+interface Clip {
   assembly: Assembly
   stepNumber: number
   phase: Phase

@@ -33,7 +33,7 @@ function createRuler() {
   return ruler
 }
 
-export interface Pose {
+interface Pose {
   /** Hides the Parts of this Step that move in a later Phase. */
   upTo?: Phase
   /** Marks only the Parts that move in this Phase. */

@@ -9,7 +9,7 @@ export interface StepItem {
   quantity: string
 }
 
-export interface Dimension {
+interface Dimension {
   from: Point
   to: Point
   label: string

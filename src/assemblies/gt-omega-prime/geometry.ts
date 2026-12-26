@@ -56,7 +56,7 @@ export const foot = revolve([
   [0, 9],
 ])
 
-export const SHIFTER_PLATE_Y = 440
+const SHIFTER_PLATE_Y = 440
 
 const shifterBracketSlots: Point2[][] = [
   [

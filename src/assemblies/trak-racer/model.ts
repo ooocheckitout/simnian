@@ -65,7 +65,7 @@ import {
 
 type BothSides<T> = Record<Side, T>
 
-export interface TrakRacerVariant {
+interface TrakRacerVariant {
   railHeight: RailHeight
   partNumbers: {
     seatRail: string

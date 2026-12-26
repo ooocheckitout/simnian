@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview",
-    "check:collisions": "node scripts/check-collisions.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -17,11 +16,9 @@
     "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/tsconfig": "^0.9.1",
-    "three-mesh-bvh": "^0.10.1",
     "typescript": "~6.0.3",
     "vite": "^8.4.5",
     "vue-tsc": "^3.4.3"
