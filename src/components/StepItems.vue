@@ -8,7 +8,7 @@ const emit = defineEmits<{ highlight: [partNumber?: string] }>()
 <template>
   <section class="cut-corners mb-3.5 border-[1.5px] border-ink px-3.5 pt-3 pb-3.5">
     <h3 class="mb-2 text-sm text-mute">
-      {{ step.itemsTitle ?? 'Exact labels' }}, manual page {{ step.page }}
+      {{ step.itemsTitle ?? 'Exact labels' }}, manual page {{ Math.floor(step.page) }}
     </h3>
     <table class="w-full">
       <tbody>
@@ -20,7 +20,7 @@ const emit = defineEmits<{ highlight: [partNumber?: string] }>()
           @mouseenter="emit('highlight', item.partNumber)"
           @mouseleave="emit('highlight')"
         >
-          <td v-if="item.partNumber" class="w-13 py-1.5 font-semibold text-accent">
+          <td v-if="item.partNumber" class="w-13 py-1.5 pr-3 font-semibold whitespace-nowrap text-accent">
             {{ item.partNumber }}
           </td>
           <td class="py-1.5">{{ item.label }}</td>

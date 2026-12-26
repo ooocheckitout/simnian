@@ -1,5 +1,6 @@
+import { item } from '../item'
 import { Phase } from '../phases'
-import type { Step, StepItem } from '../types'
+import type { Step } from '../types'
 
 const BOLT = 'M8 X 16'
 const WASHER = 'Washer M8'
@@ -10,12 +11,6 @@ const BREAK_TABS_QUOTE = {
   text: 'Place a flathead screwdriver behind the tab and tilt upwards.',
   page: 2,
 }
-
-const item = (partNumber: string, label: string, quantity: string): StepItem => ({
-  partNumber,
-  label,
-  quantity,
-})
 
 export const steps: Step[] = [
   {

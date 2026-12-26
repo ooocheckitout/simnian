@@ -37,7 +37,7 @@ watch(
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ step.title }}</p>
-    <ManualPage :url="assembly.manualUrl" :page="step.page" />
+    <ManualPage :url="assembly.manualUrl" :page="Math.floor(step.page)" />
     <StepItems
       :step="step"
       :manufacturer="assembly.manufacturer"

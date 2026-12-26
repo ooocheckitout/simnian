@@ -13,7 +13,7 @@ The manufacturer's original PDF. Every label, quantity and quote comes from it v
 _Avoid_: Instructions, booklet
 
 **Page**:
-A page number in the Manual. It identifies a Step and orders everything in the Model.
+A page number in the Manual's PDF. It identifies a Step and orders everything in the Model. When one page holds several Steps, a decimal tells them apart: 7.2 is the second Step on page 7.
 
 **Step**:
 One stage of an Assembly, based on exactly one Page. Users see its position in the guide as the step number.
@@ -40,7 +40,7 @@ One physical piece in the Model. It appears on a Page and moves in one Phase.
 _Avoid_: Component, mesh, object
 
 **Part Number**:
-The Manual's identifier for a kind of Part, such as `A17`. Many Parts share one Part Number.
+The Manual's identifier for a kind of Part, such as `A17`. Many Parts share one Part Number. When the Manual gives none, a short name such as `T-Nut` stands in.
 _Avoid_: ID, SKU
 
 **Approach**:

@@ -1,4 +1,4 @@
-import type { BufferGeometry, Vector3 } from 'three'
+import { CylinderGeometry, LatheGeometry, Vector2, type BufferGeometry, type Shape, type Vector3 } from 'three'
 import {
   X,
   Y,
@@ -29,9 +29,12 @@ const SLOT_OUTLINE: Point2[] = [
   [4, 0],
 ]
 
-export function profile(height: 40 | 80, length: number) {
+type ProfileHeight = 40 | 80 | 120 | 160
+
+export function profile(height: ProfileHeight, length: number, hasFlatFaces = false) {
   const half = height / 2
-  const slotCenters = height === 80 ? [-20, 20] : [0]
+  const coreCenters = Array.from({ length: height / 40 }, (_, i) => 20 - half + 40 * i)
+  const slotCenters = hasFlatFaces ? [20 - half, half - 20] : coreCenters
   const slots = (origin: Point2, along: Point2, inward: Point2, centers: number[]) =>
     centers.flatMap((center) =>
       SLOT_OUTLINE.map(
@@ -51,7 +54,7 @@ export function profile(height: 40 | 80, length: number) {
     [-20, half],
     ...slots([-20, 0], [0, -1], [1, 0], slotCenters),
   ])
-  for (const y of slotCenters) drill(section, [0, y, 3.4])
+  for (const y of coreCenters) drill(section, [0, y, 3.4])
   return extrude(section, length)
 }
 
@@ -69,6 +72,20 @@ const bolt = (length: number, headRadius: number, headHeight: number) =>
     cylinder(headRadius, headHeight, headHeight / 2, 20),
     cylinder(3.9, length, -length / 2, 12),
   ])
+
+export const capBolt = (length: number) => bolt(length, 6.5, 8)
+
+export const flatBolt = (length: number) =>
+  merge([
+    new CylinderGeometry(8, 3.9, 4.5, 20).translate(0, -2, 0),
+    cylinder(3.9, length, -length / 2, 12),
+  ])
+
+export const revolve = (points: Point2[]) =>
+  new LatheGeometry(
+    points.map(([radius, y]) => new Vector2(radius, y)),
+    24,
+  )
 
 const footLayer = (holeRadius: number, thickness: number, bottom: number) =>
   extrudeAlong(
@@ -118,14 +135,21 @@ export const rubberFoot = reshapeX(
   (x, y) => (Math.abs(x) > 30 ? x * (1 + y / 90) : x),
 )
 
-export const WASHER_THICKNESS = 1.6
-export const washer = extrudeAlong(drill(disc(8), [0, 0, 4.3]), WASHER_THICKNESS, Z, X)
+export const ring = (radius: number, holeRadius: number, thickness: number) =>
+  extrudeAlong(drill(disc(radius), [0, 0, holeRadius]), thickness, Z, X)
 
-export const bolt16 = bolt(16, 6.5, 8)
+export const washer = ring(8, 4.3, 1.6)
+export const lockWasher = ring(6.8, 4.3, 2)
+
+export const bolt16 = capBolt(16)
 export const bolt20 = bolt(20, 7, 5)
-export const bolt25 = bolt(25, 6.5, 8)
+export const bolt25 = capBolt(25)
 
-export const lockNut = extrudeAlong(drill(hexagon(7.5), [0, 0, 4.1]), 8, Z, X)
+export const hexNut = (radius: number, holeRadius: number, height: number) =>
+  extrudeAlong(drill(hexagon(radius), [0, 0, holeRadius]), height, Z, X)
+
+export const lockNut = hexNut(7.5, 4.1, 8)
+export const flangeNut = merge([ring(9, 4.1, 1.5), hexNut(7.5, 4.1, 8)])
 
 export const cornerBracket = merge([
   bracketWall(rectangle(0, -20, 37.5, 20), rectangle(14, -4.5, 26, 4.5), Y, Z),
@@ -145,3 +169,19 @@ export const cornerBracketCap = extrude(
   ]),
   39.6,
 )
+
+export const tallBracket = (height: number, size: number, wall: number, middle: Shape) =>
+  merge([
+    extrude(
+      polygon([
+        [0, 0],
+        [size, 0],
+        [size, wall],
+        [wall, wall],
+        [wall, size],
+        [0, size],
+      ]),
+      height,
+    ),
+    extrude(middle, height - 80),
+  ])

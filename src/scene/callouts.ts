@@ -21,7 +21,8 @@ export interface Obstacle {
   height: number
 }
 
-const LABEL = { width: 40, height: 24 }
+const LABEL_HEIGHT = 24
+const labelWidth = ({ partNumber }: Part) => 16 + 8 * partNumber.length
 
 const LABEL_OFFSETS = [42, 62, 86, 112].flatMap((radius) =>
   [-50, -130, -20, -160, 20, 160, 50, 130, -90, 90].map((degrees) => {
@@ -38,27 +39,28 @@ export function layoutCallouts(
 ): CalloutLayout[] {
   const occupied = [...obstacles]
 
-  const isFree = (x: number, y: number) =>
-    x > 22 &&
-    x < stage.width - 22 &&
+  const isFree = (x: number, y: number, width: number) =>
+    x > width / 2 + 2 &&
+    x < stage.width - width / 2 - 2 &&
     y > 14 &&
     y < stage.height - 16 &&
     !occupied.some(
       (box) =>
-        Math.abs(box.x - x) < (box.width + 46) / 2 &&
+        Math.abs(box.x - x) < (box.width + width + 6) / 2 &&
         Math.abs(box.y - y) < (box.height + 26) / 2,
     ) &&
-    !anchors.some((anchor) => Math.abs(anchor.x - x) < 26 && Math.abs(anchor.y - y) < 18)
+    !anchors.some((anchor) => Math.abs(anchor.x - x) < width / 2 + 6 && Math.abs(anchor.y - y) < 18)
 
   return [...anchors]
     .sort((a, b) => a.y - b.y)
     .map(({ part, x, y }) => {
+      const width = labelWidth(part)
       const offset =
-        LABEL_OFFSETS.find((candidate) => isFree(x + candidate.x, y + candidate.y)) ??
+        LABEL_OFFSETS.find((candidate) => isFree(x + candidate.x, y + candidate.y, width)) ??
         FALLBACK_OFFSET
       const labelX = x + offset.x
       const labelY = y + offset.y
-      occupied.push({ x: labelX, y: labelY, ...LABEL })
+      occupied.push({ x: labelX, y: labelY, width, height: LABEL_HEIGHT })
       return { part, labelX, labelY }
     })
 }

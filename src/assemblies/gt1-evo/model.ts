@@ -1,14 +1,11 @@
-import { Quaternion, type BufferGeometry, type Vector3 } from 'three'
+import type { Vector3 } from 'three'
 import {
-  WASHER_THICKNESS,
   bolt16,
   bolt20,
   bolt25,
-  cornerBracket,
   cornerBracketCap,
   lockNut,
   rubberFoot,
-  slotNut,
   washer,
 } from '../../scene/hardware'
 import {
@@ -22,6 +19,21 @@ import {
   scale,
   vector,
 } from '../../scene/primitives'
+import {
+  ALONG_X,
+  SIDES,
+  STANDING,
+  bracket as sharedBracket,
+  fasten,
+  inwardFrom,
+  nut,
+  outwardFrom,
+  part,
+  type BracketKit,
+  type BracketOptions,
+  type Layer,
+  type Side,
+} from '../parts'
 import { Phase } from '../phases'
 import type { Part, Subassembly } from '../types'
 import {
@@ -39,113 +51,33 @@ import {
   wheelDeck,
 } from './geometry'
 
-type Side = 1 | -1
-
-const SIDES: Side[] = [1, -1]
-const BRACKET_WALL = 2.3
 const DECK_PLATE = 4
+const WASHER_AND_BOLT: Layer[] = [
+  ['A22', washer],
+  ['A17', bolt16],
+]
+const BRACKET_KIT: BracketKit = { bracket: 'A11', nut: 'A28', layers: WASHER_AND_BOLT }
 
-const ALONG_X = new Quaternion().setFromAxisAngle(Y, Math.PI / 2)
-const STANDING = rotationFromAxes(negate(Z), X)
-
-const inwardFrom = (side: Side) => (side === 1 ? negate(Z) : Z)
-const outwardFrom = (side: Side) => (side === 1 ? Z : negate(Z))
-
-const part = (
-  partNumber: string,
-  page: number,
-  geometry: BufferGeometry,
-  position: Vector3,
-  options: Partial<Pick<Part, 'rotation' | 'approach' | 'subassembly' | 'phase'>> = {},
-): Part => ({ partNumber, page, geometry, position, rotation: new Quaternion(), ...options })
-
-function nut(
-  partNumber: string,
+const washerAndBolt = (
   page: number,
   surface: Vector3,
   normal: Vector3,
-  slot: Vector3,
   subassembly?: Subassembly,
-  phase: Phase = Phase.SlotNuts,
-): Part {
-  const across = normal.clone().cross(slot)
-  return {
-    partNumber,
-    page,
-    geometry: slotNut,
-    position: move(surface, normal, -4.6),
-    rotation: rotationFromAxes(across, normal),
-    slotEntry: { normal, across },
-    subassembly,
-    phase,
-  }
-}
+) => fasten(page, move(surface, normal, DECK_PLATE), normal, WASHER_AND_BOLT, subassembly)
 
-function washerAndBolt(
-  page: number,
-  surface: Vector3,
-  normal: Vector3,
-  plateThickness: number,
-  subassembly?: Subassembly,
-): Part[] {
-  const rotation = rotationFromUp(normal)
-  return [
-    part('A22', page, washer, move(surface, normal, plateThickness), {
-      approach: scale(normal, 110),
-      rotation,
-      subassembly,
-      phase: Phase.Washers,
-    }),
-    part('A17', page, bolt16, move(surface, normal, plateThickness + WASHER_THICKNESS), {
-      approach: scale(normal, 150),
-      rotation,
-      subassembly,
-      phase: Phase.Bolts,
-    }),
-  ]
-}
-
-interface BracketOptions {
-  corner: Vector3
-  firstNormal: Vector3
-  secondNormal: Vector3
-  page: number
+interface CappedBracketOptions extends Omit<BracketOptions, 'dockPage'> {
   subassembly: Subassembly
   capPage: number
-  dockNutPage?: number
-  firstSlot?: Vector3
-  secondSlot?: Vector3
 }
 
-function bracket({
-  corner,
-  firstNormal,
-  secondNormal,
-  page,
-  subassembly,
-  capPage,
-  dockNutPage = subassembly.dockPage,
-  firstSlot = secondNormal,
-  secondSlot = firstNormal,
-}: BracketOptions): Part[] {
+function bracket({ capPage, ...options }: CappedBracketOptions): Part[] {
+  const { corner, firstNormal, secondNormal, subassembly } = options
   const { dockPage } = subassembly
-  const rotation = rotationFromAxes(firstNormal, secondNormal)
-  const firstSurface = move(corner, secondNormal, 20)
-  const secondSurface = move(corner, firstNormal, 20)
   return [
-    part('A11', page, cornerBracket, corner, {
-      approach: scale(firstNormal, 65),
-      rotation,
-      subassembly,
-      phase: Phase.Main,
-    }),
-    nut('A28', page, firstSurface, firstNormal, firstSlot, subassembly),
-    ...washerAndBolt(page, firstSurface, firstNormal, BRACKET_WALL, subassembly),
-    nut('A28', dockNutPage, secondSurface, secondNormal, secondSlot),
-    ...washerAndBolt(dockPage, secondSurface, secondNormal, BRACKET_WALL, subassembly),
+    ...sharedBracket(BRACKET_KIT, { ...options, dockPage }),
     part('A12', capPage, cornerBracketCap, corner, {
       approach: move(scale(firstNormal, 60), secondNormal, 60),
-      rotation,
+      rotation: rotationFromAxes(firstNormal, secondNormal),
       subassembly: capPage === dockPage ? subassembly : undefined,
       phase: Phase.BracketCaps,
     }),
@@ -197,7 +129,7 @@ function crossBarParts(): Part[] {
           page: 4,
           subassembly,
           capPage: 6,
-          dockNutPage: 3,
+          nutPage: 3,
         }),
       ),
     ),
@@ -258,7 +190,7 @@ function wheelBeamParts(): Part[] {
         page: 12,
         subassembly,
         capPage: 14,
-        dockNutPage: 11,
+        nutPage: 11,
       }
       return [
         ...bracket({
@@ -318,7 +250,7 @@ function wheelDeckParts(): Part[] {
           const surface = vector(840, y, side * 182)
           return [
             nut('A28', 16, surface, seatward, Z),
-            ...washerAndBolt(16, surface, seatward, DECK_PLATE, subassembly),
+            ...washerAndBolt(16, surface, seatward, subassembly),
           ]
         }),
       ]
@@ -363,8 +295,8 @@ function pedalDeckParts(): Part[] {
       phase: Phase.Main,
     }),
     ...SIDES.flatMap((side) => [
-      ...washerAndBolt(19, vector(900, 120, side * 247), inwardFrom(side), DECK_PLATE),
-      ...washerAndBolt(19, vector(1290, 190, side * 247), inwardFrom(side), DECK_PLATE),
+      ...washerAndBolt(19, vector(900, 120, side * 247), inwardFrom(side)),
+      ...washerAndBolt(19, vector(1290, 190, side * 247), inwardFrom(side)),
     ]),
   ]
 }
