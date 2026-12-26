@@ -26,6 +26,12 @@ A Step that shows the complete Assembly with no animation, such as the opening a
 One row of a Step's list: label and quantity, with a Part Number when the Manual gives one.
 _Avoid_: Material, component
 
+**Box**:
+The Parts and Tools the user counts in the first Step, grouped as the Manual groups them.
+
+**Tool**:
+Something the user needs to build but that does not stay in the Assembly.
+
 **Dimension**:
 A distance the user must measure, drawn as a line on the Model.
 _Avoid_: Measure, ruler
@@ -42,6 +48,10 @@ _Avoid_: Component, mesh, object
 **Part Number**:
 The Manual's identifier for a kind of Part, such as `A17`. Many Parts share one Part Number. When the Manual gives none, a short name such as `T-Nut` stands in.
 _Avoid_: ID, SKU
+
+**Finish**:
+The colour and surface of a Part that is already built, such as black aluminium.
+_Avoid_: Material, texture
 
 **Approach**:
 The offset from which a Part travels to its final position.
@@ -68,13 +78,9 @@ The Phases that occur in one Step, with their share of its duration.
 **Progress**:
 The position in a Timeline, from 0 (Parts laid out) to 1 (Step built).
 
-**Callout**:
-A Part Number label joined to its Part by a leader line.
-_Avoid_: Tag, tooltip
-
 **Close-up**:
-The inset that magnifies one small Part of the running Phase.
+The round view that magnifies one small Part of the running Phase.
 _Avoid_: Zoom
 
 **Focus**:
-Framing only the Parts of the current Step and fading the rest.
+Aiming the camera at the Parts of the current Step. They are yellow, the rest keep their Finish.

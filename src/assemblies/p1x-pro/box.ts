@@ -1,0 +1,82 @@
+import { boxPart } from '../box'
+import type { Box } from '../types'
+
+export const box: Box = {
+  page: 23,
+  tools: [
+    { picture: 'hex-key', name: 'Hex keys', label: 'Hex 5, 6 mm', size: '5, 6 mm' },
+    { picture: 'spanner', name: 'Spanner', label: '24 mm', size: '24 mm' },
+    { picture: 'mallet', name: 'Rubber mallet', label: 'Mallet' },
+    { picture: 'tape-measure', name: 'Tape measure', label: 'Tape' },
+  ],
+  groups: [
+    {
+      name: 'Box A, profiles',
+      parts: [
+        boxPart('A1', '160x40, 1350 mm', 2),
+        boxPart('A2', '160x40, 500 mm', 1),
+        boxPart('A3', '160x40, 490 mm', 1),
+        boxPart('A4', '120x40, 850 mm', 2),
+        boxPart('A5', '40x40, 500 mm', 2),
+      ],
+    },
+    {
+      name: 'Box B, base pack',
+      parts: [
+        boxPart('B1', '80x40, 650 mm', 1),
+        boxPart('B2', '80x40, 320 mm', 1),
+        boxPart('B3', 'Corner bracket', 2),
+        boxPart('B4', '160x40 cap', 2),
+        boxPart('B5', '120x40 cap', 4),
+        boxPart('B6', '80x40 cap, angled', 1),
+        boxPart('B7', '80x40 cap', 1),
+        boxPart('B8', '40x40 cap', 4),
+        boxPart('B9', 'Left plate', 1),
+        boxPart('B10', 'Right plate', 1),
+        boxPart('B11', 'Side plate', 1),
+        boxPart('B12', 'Side bracket', 2),
+        boxPart('B13', 'M8 x 40', 8),
+        boxPart('B14', 'M8 x 25', 18),
+        boxPart('B15', 'M8 x 20', 8),
+        boxPart('B16', 'M8 x 20 flat', 10),
+        boxPart('B17', 'M8 cap-washer', 10),
+        boxPart('B18', 'M8 washer, small', 18),
+        boxPart('B19', 'M8 washer', 8),
+        boxPart('B20', 'M8 slot-nut', 28),
+        boxPart('B21', 'Foot plate', 4),
+        boxPart('B22', 'Foot', 4),
+        boxPart('B23', 'M8 x 25, foot', 8),
+        boxPart('B24', 'M16 washer', 8),
+        boxPart('B25', 'M16 nut', 8),
+        boxPart('B26', 'M8 slot-nut, foot', 8),
+      ],
+    },
+    {
+      name: 'Box C, pedal deck',
+      parts: [
+        boxPart('C1', '160x40, 450 mm', 1),
+        boxPart('C2', '80x40, 450 mm', 1),
+        boxPart('C3', 'Deck bracket', 2),
+        boxPart('C4', 'M8 x 40', 6),
+        boxPart('C5', 'M8 x 30', 8),
+        boxPart('C6', 'M6 x 16', 12, { partNumber: 'B15', scale: 0.75 }),
+        boxPart('C7', 'M5 x 16', 12, { partNumber: 'B15', scale: 0.62 }),
+        boxPart('C8', 'M8 cap-washer', 14),
+        boxPart('C9', 'M8 washer', 14),
+        boxPart('C10', 'M8 slot-nut', 6),
+        boxPart('C11', 'M6 slot-nut', 12, { partNumber: 'C10', scale: 0.85 }),
+        boxPart('C12', 'M5 slot-nut', 12, { partNumber: 'C10', scale: 0.75 }),
+      ],
+    },
+    {
+      name: 'Box D, wheel deck (optional)',
+      parts: [
+        boxPart('D1', 'Wheel deck', 1),
+        boxPart('D2', 'M8 x 50', 2),
+        boxPart('D3', 'M8 x 20', 2),
+        boxPart('D4', 'M8 washer', 4),
+        boxPart('D5', 'M8 slot-nut', 4),
+      ],
+    },
+  ],
+}

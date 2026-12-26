@@ -1,47 +1,141 @@
 <script setup lang="ts">
-import { useTemplateRef, watch } from 'vue'
-import type { Assembly, Step } from '../assemblies/types'
-import ManualPage from './ManualPage.vue'
-import StepItems from './StepItems.vue'
+import { computed, useTemplateRef, watch } from 'vue'
+import { PARTS_COLUMNS, partPictureIndex, sheetUrl } from '../assemblies/pictures'
+import type { Assembly, ToolPicture } from '../assemblies/types'
+import AppIcon from './AppIcon.vue'
+import ItemTile from './ItemTile.vue'
+import SheetPicture from './SheetPicture.vue'
 
-const props = defineProps<{ assembly: Assembly; step: Step }>()
-const emit = defineEmits<{ highlight: [partNumber?: string] }>()
+const props = defineProps<{
+  assembly: Assembly
+  stepNumber: number
+  isManualOpen: boolean
+  manualPage: number
+}>()
+const emit = defineEmits<{ browse: []; toggleManual: [] }>()
+/** Label of the picked item. */
+const picked = defineModel<string>('picked')
+/** Position of the chosen seat, on a Step that sets the seat gap. */
+const seat = defineModel<number>('seat', { required: true })
+
+const toolUrls = import.meta.glob<string>('../assets/tools/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+const toolUrl = (picture: ToolPicture) => toolUrls[`../assets/tools/${picture}.webp`]
 
 const panel = useTemplateRef('panel')
-
 watch(
-  () => props.step,
+  () => props.stepNumber,
   () => panel.value?.scrollTo({ top: 0 }),
+)
+
+const step = computed(() => props.assembly.steps[props.stepNumber - 1]!)
+const isFirst = computed(() => props.stepNumber === 1)
+const isSeatStep = computed(() => !isFirst.value && !!step.value.isFinished && !!step.value.dimension)
+
+const items = computed(() =>
+  isFirst.value
+    ? props.assembly.box.tools.map((tool) => ({
+        id: tool.name,
+        name: tool.label,
+        description: tool.size ? `${tool.name}, ${tool.size}` : tool.name,
+        tool: tool.picture,
+      }))
+    : step.value.items.map(({ partNumber, label, quantity }) => ({
+        id: partNumber ?? label,
+        name: partNumber ?? label,
+        description: label,
+        // The tiles show plain counts: "4X" and "X4" both read as 4.
+        quantity: quantity.replace('X/2x*', '+2*').replace(/^x|x$/i, ''),
+        tool: undefined,
+      })),
+)
+const itemsTitle = computed(() => {
+  if (isFirst.value) return 'Tools'
+  if (/one foot/.test(step.value.itemsTitle ?? '')) return 'Parts for one foot'
+  return step.value.buildTwice ? 'Parts for one. Make two.' : 'Parts'
+})
+const hasLongNames = computed(() =>
+  items.value.some(({ name }) => name.length > (isFirst.value ? 14 : 6)),
+)
+const pickedDescription = computed(
+  () => items.value.find(({ id }) => id === picked.value)?.description,
 )
 </script>
 
 <template>
-  <main
-    ref="panel"
-    class="overflow-auto bg-sheet px-4 pt-4.5 pb-6 [scrollbar-gutter:stable] *:max-w-[62ch] compact:pt-3 compact:pb-5 roomy:p-6"
-  >
-    <RouterLink :to="{ name: 'assemblies' }" class="mb-3 inline-block text-sm text-accent underline">
-      All assemblies
-    </RouterLink>
-    <header class="grid">
-      <div
-        v-for="candidate in assembly.steps"
-        :key="candidate.page"
-        class="[grid-area:1/1]"
-        :class="{ invisible: candidate !== step }"
-      >
-        <h2 class="mb-2 text-[25px] leading-[1.15] font-bold text-balance compact:mb-1.5 compact:text-[21px]">
-          {{ candidate.title }}
-        </h2>
-        <p class="mb-3.5 compact:mb-2.5">{{ candidate.description }}</p>
+  <div ref="panel" class="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4 wide:px-11 wide:pt-7.5 wide:pb-1 low:px-5 low:pt-2">
+    <div class="flex min-h-12 items-center justify-between gap-3">
+      <span class="font-semibold text-mute tabular-nums">
+        Step {{ stepNumber }} of {{ assembly.steps.length }}
+      </span>
+      <button type="button" class="text-button" @click="emit('browse')">
+        All steps <AppIcon name="grid" />
+      </button>
+    </div>
+    <h1 class="title mt-0.5 text-[27px] leading-[1.08] wide:mt-4.5 wide:text-4xl low:mt-0.5 low:text-[27px]">
+      {{ step.title }}
+    </h1>
+    <p class="mt-3 text-pretty text-text">
+      <template v-if="isFirst">Check the box against this list. Tap what you have counted.</template>
+      <template v-else>
+        {{ step.description }}
+        <template v-if="step.quote">“{{ step.quote.text }}”</template>
+      </template>
+    </p>
+
+    <template v-if="isSeatStep">
+      <h2 class="mt-5.5 mb-2.5 text-lg font-bold">Which seat do you have?</h2>
+      <ul class="grid gap-1">
+        <li v-for="(item, index) in step.items" :key="item.label">
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] px-4 text-left font-semibold"
+            :class="index === seat ? 'bg-accent' : 'bg-tile'"
+            :aria-pressed="index === seat"
+            @click="seat = index"
+          >
+            {{ item.label }}
+            <span class="font-bold whitespace-nowrap tabular-nums">{{ parseInt(item.quantity) }} mm</span>
+          </button>
+        </li>
+      </ul>
+    </template>
+    <template v-else-if="items.length">
+      <div class="mt-5.5 flex min-h-6.5 items-baseline justify-between gap-3">
+        <h2 class="flex-none text-lg font-bold">{{ itemsTitle }}</h2>
+        <span class="text-right font-semibold text-mute" aria-live="polite">{{ pickedDescription }}</span>
       </div>
-    </header>
-    <p class="sr-only" aria-live="polite">{{ step.title }}</p>
-    <ManualPage :url="assembly.manualUrl" :page="Math.floor(step.page)" />
-    <StepItems
-      :step="step"
-      :manufacturer="assembly.manufacturer"
-      @highlight="emit('highlight', $event)"
-    />
-  </main>
+      <ul
+        class="mt-2.5 grid gap-2.5"
+        :class="hasLongNames ? 'grid-cols-2' : items.length < 5 ? 'grid-cols-3 wide:grid-cols-2' : 'grid-cols-3'"
+      >
+        <li v-for="item in items" :key="item.id">
+          <ItemTile
+            :name="item.name"
+            :quantity="'quantity' in item ? item.quantity : undefined"
+            :is-marked="item.id === picked"
+            :aria-label="[item.description, item.name, 'quantity' in item && item.quantity].filter(Boolean).join(', ')"
+            @click="picked = item.id === picked ? undefined : item.id"
+          >
+            <img v-if="item.tool" :src="toolUrl(item.tool)" alt="" class="h-12.5 w-2/3 object-contain" />
+            <SheetPicture
+              v-else
+              :src="sheetUrl(assembly.id, 'parts')"
+              :index="partPictureIndex(assembly.id, item.id)"
+              :columns="PARTS_COLUMNS"
+              class="h-12.5"
+            />
+          </ItemTile>
+        </li>
+      </ul>
+    </template>
+
+    <button type="button" class="text-button mt-3" :aria-pressed="isManualOpen" @click="emit('toggleManual')">
+      <AppIcon name="manual" />
+      {{ isManualOpen ? (isFirst ? 'Back to the parts' : 'Back to the 3D model') : `Manual page ${manualPage}` }}
+    </button>
+  </div>
 </template>

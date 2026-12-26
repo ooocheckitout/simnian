@@ -12,7 +12,10 @@ Interactive, unofficial step-by-step 3D guides for assembling sim racing hardwar
 ## Add an assembly
 
 1. Create `src/assemblies/<id>` with its `manual.pdf`, steps, geometry and model. Use `gt1-evo` as the example.
-2. Add it to the list in `src/assemblies/index.ts`.
+2. In `box.ts`, copy the tools and the parts list from the manual. Set `finishes` in `index.ts`: a pattern of Part Numbers for each Finish.
+3. Add it to the list in `src/assemblies/index.ts`.
+4. Run the dev server and open `/pictures.html?id=<id>`. Download the four files into `src/assemblies/<id>/pictures`. Do this again when you change the geometry or the steps.
+5. Optional: save each manual page as `pictures/page-<number>.webp`. Without it, the guide shows the PDF.
 
 Shared profile and fastener shapes are in `src/scene/hardware.ts`. Helpers that place them as Parts are in `src/assemblies/parts.ts`. The TR120S and TR160S are one frame at two rail heights, so both use `src/assemblies/trak-racer`.
 

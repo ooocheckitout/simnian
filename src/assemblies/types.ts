@@ -54,6 +54,34 @@ export interface Part {
   subassembly?: Subassembly
 }
 
+export type Finish = 'profile' | 'plate' | 'cap' | 'strip' | 'steel'
+
+/** The first pattern that matches a Part Number sets its Finish. Anything else is steel. */
+export type Finishes = Partial<Record<Finish, RegExp>>
+
+export type ToolPicture = 'hex-key' | 'spanner' | 'screwdriver' | 'mallet' | 'tape-measure'
+
+export interface Tool {
+  picture: ToolPicture
+  name: string
+  label: string
+  size?: string
+}
+
+export interface BoxPart {
+  partNumber: string
+  name: string
+  quantity: number
+  /** Borrows the picture of a similar Part that is in the Model. */
+  picture?: { partNumber: string; scale?: number }
+}
+
+export interface Box {
+  page: number
+  tools: Tool[]
+  groups: { name: string; parts: BoxPart[] }[]
+}
+
 export interface Assembly {
   id: string
   name: string
@@ -61,5 +89,8 @@ export interface Assembly {
   manualUrl: string
   flipAxisHeight: number
   steps: Step[]
+  box: Box
+  finishes: Finishes
+  seatRailPages?: number[]
   loadModel: () => Promise<Part[]>
 }
