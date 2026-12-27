@@ -37,6 +37,8 @@ export interface Step {
 export interface Subassembly {
   dockPage: number
   parkOffset: Vector3
+  /** Parks turned around a hinge along Z, by an angle in radians. */
+  hinge?: { pivot: Vector3; angle: number }
   /** The larger Subassembly this one docks into, when that is still parked. */
   parent?: Subassembly
 }

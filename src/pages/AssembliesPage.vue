@@ -5,7 +5,7 @@ import ShowcaseHero from '../components/ShowcaseHero.vue'
 import { savedBuilds } from '../progress'
 
 // Same as the title in index.html.
-document.title = 'Sim rig assembly guides: Sim-Lab, Trak Racer, GT Omega'
+document.title = 'Sim rig assembly guides: Sim-Lab, Trak Racer, GT Omega, Next Level Racing'
 
 const builds = savedBuilds()
 </script>

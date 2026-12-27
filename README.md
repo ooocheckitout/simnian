@@ -28,6 +28,9 @@ Where a manual offers options, a guide follows one:
 - P1X Pro: wheel deck, not the Front Mount.
 - TR120S: pedal plate TR80-PBPL2, above the rails.
 - TR160S: pedal option 1 in the lower position and wheel mount option 1. No shifter mount.
+- Wheel Stand 2.0: shifter on the left as drawn, handbrake plate flat, cradle open. Steps 19 to 22, for folding and the separate GTSeat Add-on, are left out.
+
+The Wheel Stand 2.0 manual prints no dimensions. Its model is scaled from the side view on page 14 and the front view on page 10, with the maker's overall size of 925 x 575 x 785 mm. Its box list counts 14 M8 x 16 bolts, but steps 3 to 16 use 16, without the four that come fitted in the posts.
 
 ## Manuals
 
@@ -40,6 +43,7 @@ Steps refer to page numbers, so each assembly keeps the exact manual version it 
 | GT Omega Prime | Not stated | [GT Omega PDF](https://www.gtomega.co.uk/cdn/shop/files/Prime_Cockpit_assembly_guide.pdf) |
 | Trak Racer TR120S | 1A, 28-04-2026 | [Trak Racer PDF](https://cdn.shopify.com/s/files/1/0601/1312/5540/files/TR120S--2026.4.28.pdf) |
 | Trak Racer TR160S | V2, published 10-12-2024 | [Trak Racer PDF](https://cdn.shopify.com/s/files/1/0601/1312/5540/files/TR160s_V2_1_1_1.pdf) |
+| Wheel Stand 2.0 | 28-10-2021, from the file name | [Next Level Racing PDF](https://nextlevelracing.com/wp-content/uploads/2021/11/FINAL-WS2.0-INSTRUCTIONS-28102021-1.pdf) |
 
 Manuals belong to their manufacturers. The MIT license of this repository does not cover them.
 

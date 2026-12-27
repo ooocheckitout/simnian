@@ -66,6 +66,10 @@ _Avoid_: Group, module
 **Dock**:
 The moment a Subassembly moves from its park offset into the frame.
 
+**Hinge**:
+The joint a Subassembly turns around when it docks, such as the legs of a folding stand.
+_Avoid_: Pivot, swing
+
 ## Playback
 
 **Phase**:

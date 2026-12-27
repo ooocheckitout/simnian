@@ -24,6 +24,7 @@ const SLOT_ENTRY_PATH = [
 const SEATED_HEIGHT = -4.6
 
 const tiltRotation = new Quaternion()
+const hingeRotation = new Quaternion()
 
 function applySlotEntry(target: Object3D, { normal, across }: SlotEntry, progress: number) {
   const next = Math.max(
@@ -69,6 +70,12 @@ export function placePart(target: Object3D, part: Part, timeline: Timeline, prog
     if (page > dock.dockPage) continue
     const parked =
       page < dock.dockPage ? 1 : remaining(phaseProgress(timeline, Phase.Dock, progress))
+    if (dock.hinge) {
+      const { pivot, angle } = dock.hinge
+      hingeRotation.setFromAxisAngle(Z, angle * parked)
+      target.position.sub(pivot).applyQuaternion(hingeRotation).add(pivot)
+      target.quaternion.premultiply(hingeRotation)
+    }
     target.position.addScaledVector(dock.parkOffset, parked)
   }
 
