@@ -1,12 +1,18 @@
 // Draws the picture sheets of one Assembly as download links: /pictures.html?id=<assembly id>
 import { Box3, DirectionalLight, OrthographicCamera, Vector3 } from 'three'
-import { assemblies, findAssembly } from '../assemblies'
-import { BUILD_SHEET, PARTS_COLUMNS, STEPS_COLUMNS } from '../assemblies/pictures'
-import { AssemblyModel, turnAngle } from '../scene/AssemblyModel'
-import { stepAim } from '../scene/BuildScene'
-import { OrbitCamera } from '../scene/OrbitCamera'
-import { SHOWCASE_VIEW } from '../scene/settings'
-import { createLitScene, createPartMesh, createRenderer, createStudio, finishOf } from '../scene/studio'
+import { AssemblyModel, turnAngle } from '../engine/AssemblyModel'
+import { stepAim } from '../engine/BuildScene'
+import { BUILD_SHEET, PARTS_COLUMNS, STEPS_COLUMNS } from '../engine/guide'
+import { OrbitCamera } from '../engine/OrbitCamera'
+import {
+  SHOWCASE_VIEW,
+  createLitScene,
+  createPartMesh,
+  createRenderer,
+  createStudio,
+  finishOf,
+} from '../engine/studio'
+import { findGuide, guides } from '../routes'
 
 const COVER_PROGRESS = Number(new URLSearchParams(location.search).get('cover') ?? 0.7)
 
@@ -61,7 +67,7 @@ function resize(width: number, height: number) {
 }
 
 async function drawAssembly(model: AssemblyModel) {
-  const { assembly, finishedBox } = model
+  const { guide, finishedBox } = model
   const { scene, floor } = createStudio(renderer)
   const orbit = new OrbitCamera(canvas)
   scene.add(model.pivot)
@@ -87,11 +93,11 @@ async function drawAssembly(model: AssemblyModel) {
     floor.position.y = model.lowestPoint() - 1
     renderer.render(scene, orbit.camera)
   }
-  await drawSheet(`${assembly.id}.webp`, [1200, 900], 1, 1, drawCover, '#e9ebed')
+  await drawSheet('cover.webp', [1200, 900], 1, 1, drawCover, '#e9ebed')
 
   resize(400, 300)
   orbit.resize(400, 300, { left: 0, right: 0, top: 16, bottom: 16 })
-  await drawSheet('steps.webp', [400, 300], STEPS_COLUMNS, assembly.steps.length, (index) => {
+  await drawSheet('steps.webp', [400, 300], STEPS_COLUMNS, guide.steps.length, (index) => {
     const stepNumber = index + 1
     model.pivot.rotation.x = turnAngle(model.step(stepNumber))
     model.poseStep(stepNumber, 1)
@@ -103,7 +109,7 @@ async function drawAssembly(model: AssemblyModel) {
   orbit.dispose()
 }
 
-async function drawParts({ assembly, parts }: AssemblyModel) {
+async function drawParts({ guide, parts }: AssemblyModel) {
   const kinds = [...new Map(parts.map((part) => [part.partNumber, part])).values()]
   const scene = createLitScene(renderer)
   const sun = new DirectionalLight('#ffffff', 2.4)
@@ -117,7 +123,7 @@ async function drawParts({ assembly, parts }: AssemblyModel) {
   resize(480, 360)
   await drawSheet('parts.webp', [240, 180], PARTS_COLUMNS, kinds.length, (index) => {
     const { geometry, partNumber } = kinds[index]!
-    const mesh = createPartMesh(geometry, finishOf(assembly, partNumber))
+    const mesh = createPartMesh(geometry, finishOf(guide, partNumber))
     const size = geometry.boundingBox!.getSize(new Vector3())
     if (size.z > size.x * 1.6) mesh.rotation.y = Math.PI / 2
     scene.add(mesh)
@@ -145,11 +151,11 @@ async function drawParts({ assembly, parts }: AssemblyModel) {
   addDownload('parts.json', new Blob([partNumbers], { type: 'application/json' }))
 }
 
-const assembly = findAssembly(new URLSearchParams(location.search).get('id') ?? '')
-if (assembly) {
-  const model = await AssemblyModel.load(assembly)
+const entry = findGuide(new URLSearchParams(location.search).get('id') ?? '')
+if (entry) {
+  const model = await AssemblyModel.load((await entry.page()).guide)
   await drawAssembly(model)
   await drawParts(model)
 } else {
-  document.body.append(`Add ?id= and one of: ${assemblies.map(({ id }) => id).join(', ')}`)
+  document.body.append(`Add ?id= and one of: ${guides.map(({ id }) => id).join(', ')}`)
 }

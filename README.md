@@ -7,25 +7,38 @@ Interactive, unofficial step-by-step 3D guides for assembling sim racing hardwar
 ## Commands
 
 - `npm run dev` starts the dev server.
-- `npm run build` type-checks and builds to `dist`.
+- `npm run build` type-checks, builds to `dist` and writes one HTML file per route with [vite-ssg](https://github.com/antfu-collective/vite-ssg).
 
 ## Add an assembly
 
-1. Create `src/assemblies/<id>` with its `manual.pdf`, steps, geometry and model. Use `gt1-evo` as the example.
-2. In `box.ts`, copy the tools and the parts list from the manual. Set `finishes` in `index.ts`: a pattern of Part Numbers for each Finish.
-3. Add it to the list in `src/assemblies/index.ts`. Copy `gt1-evo/index.html` to `<id>/index.html`, change its title, descriptions and picture, and add the file to `input` in `vite.config.ts`. Add its URL to `public/sitemap.xml`. See [Search results](#search-results).
-4. Run the dev server and open `/pictures.html?id=<id>`. Download `<id>.webp` into `public/build` and the other four files into `src/assemblies/<id>/pictures`. If `<id>.webp` shows no large yellow Part, add `&cover=` and a number from 0 to 1. TR120S uses 0.86. Then make the GIF with the command below. Do this again when you change the geometry or the steps.
-5. Optional: save each manual page as `pictures/page-<number>.webp`. Without it, the guide shows the PDF.
+1. Create the page `src/pages/<Name>.vue`, the 3D model `src/models/<id>.ts` and the folder `src/assets/<id>` with `manual.pdf`. Use `GT1Evo.vue` as the example.
+2. In the page, write the title, the problem and the steps. Copy the tools and the parts list from the manual into `box`. Set `finishes`: a pattern of Part Numbers for each Finish. See [Search results](#search-results).
+3. Add the guide to the list in `src/routes.ts`. The start page and the build use the same list. Add its URL to `public/sitemap.xml`.
+4. Run the dev server and open `/pictures.html?id=<id>`. Download the five files into `src/assets/<id>`. If `cover.webp` shows no large yellow Part, add `&cover=` and a number from 0 to 1. TR120S uses 0.86. Then make the GIF with the command below. Do this again when you change the geometry or the steps.
+5. Optional: save each manual page as `src/assets/<id>/page-<number>.webp`. Without it, the guide shows the PDF.
 
 ```sh
-ffmpeg -y -f lavfi -i color=0xe9ebed:s=2560x1440 -i src/assemblies/<id>/pictures/build.webp -filter_complex "[0][1]overlay=format=rgb:shortest=1,untile=4x3,setpts=N/2/TB,fps=2,tpad=stop_mode=clone:stop=4,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" public/build/<id>.gif
+ffmpeg -y -f lavfi -i color=0xe9ebed:s=2560x1440 -i src/assets/<id>/build.webp -filter_complex "[0][1]overlay=format=rgb:shortest=1,untile=4x3,setpts=N/2/TB,fps=2,tpad=stop_mode=clone:stop=4,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" src/assets/<id>/build.gif
 ```
 
-Shared profile and fastener shapes are in `src/scene/hardware.ts`. Helpers that place them as Parts are in `src/assemblies/parts.ts`. The TR120S and TR160S are one frame at two rail heights, so both use `src/assemblies/trak-racer`.
+## Structure
+
+| Path | Holds |
+| --- | --- |
+| `src/routes.ts` | The one list of guides, and the routes made from it |
+| `src/pages` | One Vue file per page. It holds the texts, steps and box of its guide and puts the page together |
+| `src/components` | The parts that guide pages share |
+| `src/models` | The 3D model of each Assembly. It loads after the page |
+| `src/assets/<id>` | The manual and pictures of each guide |
+| `src/engine` | The 3D playback, the fastener shapes and `guide.ts`, the types and helpers that pages use |
+
+No guide loads another guide. Only the start page does, when it plays that model.
+
+Shared profile and fastener shapes are in `src/engine/hardware.ts`. Helpers that place them as Parts are in `src/engine/parts.ts`. The TR120S and TR160S are one frame at two rail heights, so both use `src/models/trak-racer.ts`.
 
 ## Search results
 
-The visitor has the box open and is stuck on the Manual. Each page answers the requests people type at that moment, and its description starts with a problem from that Manual. The texts are in the `index.html` of each page: one in the root and one in a folder per guide. A change to the shared part of `<head>` goes into all of them.
+The visitor has the box open and is stuck on the Manual. Each page answers the requests people type at that moment, and its description starts with a problem from that Manual. The texts are in the Vue page of each Assembly, such as `src/pages/GT1Evo.vue`. `index.html` holds only what all pages share.
 
 | Page | Search requests | Problem |
 | --- | --- | --- |
@@ -79,4 +92,6 @@ Manuals belong to their manufacturers. The MIT license of this repository does n
 
 ## Deploy
 
-The app uses HTML5 history routing, so the host must serve `index.html` for unknown paths. On Render, add a rewrite rule from `/*` to `/index.html`. Search engines need this too: without it, every Step URL returns 404. Each guide has its own `<id>/index.html`, which Render serves before it applies the rule. After a deploy, check that `https://simnian.com/gt1-evo` returns the GT1-EVO title.
+The build writes an HTML file for the start page, every guide and every Step, such as `dist/gt1-evo/index.html`. On Render, keep the rewrite rule from `/*` to `/index.html` for unknown paths. Render serves existing files before it applies the rule. After a deploy, check that `https://simnian.com/gt1-evo` returns the GT1-EVO title.
+
+The build also runs the components in Node. Use `window`, `document` and `localStorage` only in `onMounted` or later.

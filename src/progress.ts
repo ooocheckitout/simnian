@@ -1,4 +1,4 @@
-import { findAssembly } from './assemblies'
+import { findGuide } from './routes'
 
 export interface SavedBuild {
   assemblyId: string
@@ -8,7 +8,7 @@ export interface SavedBuild {
 const STORAGE_KEY = 'simnian-builds'
 
 const isValid = ({ assemblyId, stepNumber }: SavedBuild) => {
-  const stepCount = findAssembly(assemblyId)?.steps.length ?? 0
+  const stepCount = findGuide(assemblyId)?.stepCount ?? 0
   return Number.isInteger(stepNumber) && stepNumber > 1 && stepNumber <= stepCount
 }
 

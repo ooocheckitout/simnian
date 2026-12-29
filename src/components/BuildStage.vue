@@ -1,46 +1,46 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { PHASE_DETAILS } from '../assemblies/phases'
-import type { Assembly } from '../assemblies/types'
-import type { AssemblyModel } from '../scene/AssemblyModel'
-import type { BuildScene, BuildState } from '../scene/BuildScene'
+import type { AssemblyModel } from '../engine/AssemblyModel'
+import type { BuildScene, BuildState } from '../engine/BuildScene'
+import { PHASE_DETAILS } from '../engine/guide'
 import AppIcon from './AppIcon.vue'
+import type { GuideState } from './GuideLayout.vue'
 
-const props = defineProps<{
-  assembly: Assembly
-  stepNumber: number
-  isComplete: boolean
-  hasControls: boolean
-  markedPartNumber?: string
-  seatGap?: number
-}>()
+const { state } = defineProps<{ state: GuideState }>()
 
 const canvas = useTemplateRef('canvas')
 const closeUpCanvas = useTemplateRef('closeUpCanvas')
 const model = shallowRef<AssemblyModel>()
-const state = shallowRef<BuildState>({ progress: 0, hasCloseUp: false })
+const playback = shallowRef<BuildState>({ progress: 0, hasCloseUp: false })
 const hasFailed = ref(false)
 let scene: BuildScene | undefined
 let isGone = false
 
-const step = computed(() => props.assembly.steps[props.stepNumber - 1]!)
+const isComplete = computed(() => state.view === 'complete')
+const seatGap = computed(() =>
+  state.stepNumber > 1 && state.step.isFinished && state.step.dimension
+    ? parseInt(state.step.items[state.seat]!.quantity)
+    : undefined,
+)
+// In the first Step, the picked item is a Tool.
+const markedPartNumber = computed(() => (state.stepNumber > 1 ? state.picked : undefined))
 const segments = computed(() =>
-  step.value.isFinished
+  state.step.isFinished
     ? []
-    : (model.value?.timeline(props.stepNumber).segments ?? []).map((segment) => ({
+    : (model.value?.timeline(state.stepNumber).segments ?? []).map((segment) => ({
         ...segment,
-        label: step.value.phaseLabels?.[segment.phase] ?? PHASE_DETAILS[segment.phase].label,
+        label: state.step.phaseLabels?.[segment.phase] ?? PHASE_DETAILS[segment.phase].label,
       })),
 )
 const phaseLabel = computed(
-  () => segments.value.find(({ to }) => state.value.progress < to)?.label ?? 'Step built',
+  () => segments.value.find(({ to }) => playback.value.progress < to)?.label ?? 'Step built',
 )
 const dimensionLabel = computed(() =>
-  props.seatGap ? `${props.seatGap} mm` : step.value.dimension?.label.replace(/\s*MM/i, ' mm'),
+  seatGap.value ? `${seatGap.value} mm` : state.step.dimension?.label.replace(/\s*MM/i, ' mm'),
 )
 
 const segmentFill = ({ from, to }: { from: number; to: number }) =>
-  `${Math.max(0, Math.min(1, (state.value.progress - from) / (to - from))) * 100}%`
+  `${Math.max(0, Math.min(1, (playback.value.progress - from) / (to - from))) * 100}%`
 
 const insets = (_width: number, height: number) =>
   height < 560
@@ -50,22 +50,22 @@ const insets = (_width: number, height: number) =>
 onMounted(async () => {
   try {
     const [{ AssemblyModel }, { BuildScene }] = await Promise.all([
-      import('../scene/AssemblyModel'),
-      import('../scene/BuildScene'),
+      import('../engine/AssemblyModel'),
+      import('../engine/BuildScene'),
     ])
-    const loaded = await AssemblyModel.load(props.assembly)
+    const loaded = await AssemblyModel.load(state.guide)
     if (isGone || !canvas.value || !closeUpCanvas.value) return loaded.dispose()
     model.value = loaded
     scene = new BuildScene({
       canvas: canvas.value,
       closeUpCanvas: closeUpCanvas.value,
       model: loaded,
-      stepNumber: props.stepNumber,
+      stepNumber: state.stepNumber,
       insets,
-      onUpdate: (next) => (state.value = next),
+      onUpdate: (next) => (playback.value = next),
     })
-    scene.setSeatGap(props.seatGap)
-    if (props.isComplete) scene.complete()
+    scene.setSeatGap(seatGap.value)
+    if (isComplete.value) scene.complete()
   } catch (error) {
     hasFailed.value = true
     throw error
@@ -77,17 +77,11 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => [props.stepNumber, props.isComplete] as const,
-  ([stepNumber, isComplete]) => (isComplete ? scene?.complete() : scene?.goToStep(stepNumber)),
+  () => [state.stepNumber, isComplete.value] as const,
+  ([stepNumber, isBuilt]) => (isBuilt ? scene?.complete() : scene?.goToStep(stepNumber)),
 )
-watch(
-  () => props.markedPartNumber,
-  (partNumber) => scene?.mark(partNumber),
-)
-watch(
-  () => props.seatGap,
-  (seatGap) => scene?.setSeatGap(seatGap),
-)
+watch(markedPartNumber, (partNumber) => scene?.mark(partNumber))
+watch(seatGap, (gap) => scene?.setSeatGap(gap))
 </script>
 
 <template>
@@ -95,7 +89,9 @@ watch(
     ref="canvas"
     role="img"
     :aria-label="
-      isComplete ? `The finished ${assembly.name}` : `${assembly.name} at step ${stepNumber}: ${step.title}`
+      isComplete
+        ? `The finished ${state.guide.name}`
+        : `${state.guide.name} at step ${state.stepNumber}: ${state.step.title}`
     "
     class="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
   />
@@ -106,22 +102,22 @@ watch(
     ref="closeUpCanvas"
     role="img"
     aria-label="Close-up of the current move"
-    :aria-hidden="!state.hasCloseUp"
+    :aria-hidden="!playback.hasCloseUp"
     class="pointer-events-none absolute top-3.5 right-3.5 size-28 rounded-full bg-white wide:top-9 wide:right-9 wide:size-[clamp(180px,17vw,250px)] low:top-3.5 low:right-3.5 low:size-28"
-    :class="{ 'opacity-0': !state.hasCloseUp }"
+    :class="{ 'opacity-0': !playback.hasCloseUp }"
   />
   <span
-    v-if="state.dimension"
+    v-if="playback.dimension"
     class="pointer-events-none absolute top-0 left-0 rounded-full bg-ink px-3.5 py-1.5 text-sm leading-tight font-bold whitespace-nowrap text-white wide:text-lg"
     :style="{
-      transform: `translate(${state.dimension.x}px, ${state.dimension.y}px) translate(-50%, -50%)`,
+      transform: `translate(${playback.dimension.x}px, ${playback.dimension.y}px) translate(-50%, -50%)`,
     }"
   >
     {{ dimensionLabel }}
   </span>
 
   <div
-    v-if="hasControls && segments.length"
+    v-if="state.view === 'step' && segments.length"
     class="absolute inset-x-3.5 bottom-3.5 flex items-end gap-2.5 wide:inset-x-9 wide:bottom-9 wide:gap-6 low:inset-x-3.5 low:bottom-3.5 low:gap-2.5"
   >
     <button type="button" class="tool-button" aria-label="Replay this step" @click="scene?.replay()">

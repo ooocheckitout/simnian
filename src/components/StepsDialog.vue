@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
-import { STEPS_COLUMNS, sheetUrl } from '../assemblies/pictures'
-import type { Assembly } from '../assemblies/types'
+import { STEPS_COLUMNS } from '../engine/guide'
 import AppIcon from './AppIcon.vue'
+import type { GuideState } from './GuideLayout.vue'
 import SheetPicture from './SheetPicture.vue'
 
-defineProps<{ assembly: Assembly; stepNumber: number }>()
+defineProps<{ state: GuideState }>()
 const emit = defineEmits<{ open: [stepNumber: number]; close: [] }>()
 
 const dialog = useTemplateRef('dialog')
@@ -24,7 +24,7 @@ onMounted(() => {
   >
     <div class="sticky top-0 z-1 flex items-center justify-between gap-4 bg-white py-3.5 wide:py-5">
       <h2 id="steps-title" class="title text-3xl leading-tight wide:text-[40px]">
-        {{ assembly.name }}, all steps
+        {{ state.guide.name }}, all steps
       </h2>
       <button
         type="button"
@@ -36,25 +36,25 @@ onMounted(() => {
       </button>
     </div>
     <ol class="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 wide:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] wide:gap-x-3.5 wide:gap-y-4.5">
-      <li v-for="(step, index) in assembly.steps" :key="step.page">
+      <li v-for="(step, index) in state.guide.steps" :key="step.page">
         <button
           type="button"
           class="group block w-full text-left"
-          :aria-current="index + 1 === stepNumber ? 'step' : undefined"
+          :aria-current="index + 1 === state.stepNumber ? 'step' : undefined"
           @click="emit('open', index + 1)"
         >
           <span
             class="relative flex aspect-5/4 items-end rounded-[18px] bg-tile px-[4%] pb-[5%] group-aria-[current=step]:ring-5 group-aria-[current=step]:ring-accent wide:aspect-square"
           >
             <SheetPicture
-              :src="sheetUrl(assembly.id, 'steps')"
+              :src="state.guide.pictures.stepsSheet"
               :index="index"
               :columns="STEPS_COLUMNS"
               class="w-full"
             />
             <span class="absolute top-2 left-3 font-bold">{{ index + 1 }}</span>
             <svg
-              v-if="index + 1 < stepNumber"
+              v-if="index + 1 < state.stepNumber"
               viewBox="0 0 24 24"
               role="img"
               aria-label="Built"
