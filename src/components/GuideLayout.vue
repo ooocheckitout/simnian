@@ -1,20 +1,15 @@
 <script lang="ts">
 import type { Guide, Step } from '../engine/guide'
 
-/** What the parts of a guide page share. They change it directly. */
 export interface GuideState {
   readonly guide: Guide
   readonly stepNumber: number
   readonly step: Step
-  /** The page of the Manual that belongs to this Step. */
   readonly manualPage: number
   view: 'step' | 'manual' | 'complete'
   isBrowsing: boolean
-  /** Part Number or label of the picked item. */
   picked?: string
-  /** Position of the chosen seat, on a Step that sets the seat gap. */
   seat: number
-  /** Part Numbers the user has counted in the Box. */
   counted: string[]
 }
 </script>
@@ -33,7 +28,7 @@ const props = defineProps<{ guide: Guide; stepNumber: number }>()
 usePageHead({
   title: props.guide.title,
   description: props.guide.description,
-  path: `/${props.guide.id}`,
+  path: `/${props.guide.id}/`,
   picture: props.guide.pictures.cover,
 })
 

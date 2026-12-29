@@ -4,11 +4,9 @@ interface PageHead {
   title: string
   description: string
   path: string
-  /** URL of the picture on this site. */
   picture: string
 }
 
-/** What search results and shared links show for a page. */
 export function usePageHead({ title, description, path, picture }: PageHead) {
   useHead({ link: [{ rel: 'canonical', href: `https://simnian.com${path}` }] })
   useSeoMeta({

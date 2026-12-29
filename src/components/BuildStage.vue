@@ -22,7 +22,6 @@ const seatGap = computed(() =>
     ? parseInt(state.step.items[state.seat]!.quantity)
     : undefined,
 )
-// In the first Step, the picked item is a Tool.
 const markedPartNumber = computed(() => (state.stepNumber > 1 ? state.picked : undefined))
 const segments = computed(() =>
   state.step.isFinished

@@ -5,7 +5,6 @@ export interface View {
   position: Vector3
 }
 
-/** Renders a small view with the shared renderer and copies it to its own canvas. */
 export class CloseUpCamera {
   private readonly camera = new PerspectiveCamera(28, 1, 10, 20000)
   private readonly lamp = new DirectionalLight('#ffffff', 0)

@@ -14,7 +14,6 @@ export interface Timeline {
   segments: TimelineSegment[]
 }
 
-/** Whether the Part moves into the frame, or into a larger Subassembly, on this Page. */
 export function docksOn(part: Part, page: number) {
   for (let dock = part.subassembly; dock; dock = dock.parent) {
     if (dock.dockPage === page) return true
@@ -22,7 +21,6 @@ export function docksOn(part: Part, page: number) {
   return false
 }
 
-/** Whether the Part is in a Subassembly that joins the frame on a later Page. */
 function isParked(part: Part, page: number) {
   for (let dock = part.subassembly; dock; dock = dock.parent) {
     if (dock.dockPage > page) return true
@@ -30,10 +28,6 @@ function isParked(part: Part, page: number) {
   return false
 }
 
-/**
- * The Parts to show in a Step. Work on a parked Subassembly happens on the bench, so it shows only that
- * Subassembly. Every other Step hides the parked ones, because they would hang in the air.
- */
 export function partsInStep(parts: Part[], step: Step): Part[] {
   const { page, isFinished, isFocused } = step
   if (isFinished) return parts
@@ -49,7 +43,6 @@ export function partsInStep(parts: Part[], step: Step): Part[] {
   )
 }
 
-/** The Parts that are on the frame, or join it, on this Page. */
 export const partsOnFrame = (parts: Part[], page: number) =>
   parts.filter((part) => part.page <= page && !isParked(part, page))
 

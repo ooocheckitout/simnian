@@ -33,19 +33,14 @@ function createRuler() {
 }
 
 interface Pose {
-  /** Hides the Parts of this Step that move in a later Phase. */
   upTo?: Phase
-  /** Marks only the Parts that move in this Phase. */
   markedPhase?: Phase
-  /** Marks only the Parts with this Part Number. */
   markedPartNumber?: string
-  /** Seat gap in millimetres, for assemblies with adjustable seat rails. */
   seatGap?: number
 }
 
 const partBox = new Box3()
 
-/** How far the whole Model is turned around its X axis in this Step. */
 export const turnAngle = ({ isFlipped, isOnItsSide }: Step) =>
   isFlipped ? Math.PI : isOnItsSide ? -Math.PI / 2 : 0
 
@@ -54,7 +49,6 @@ const facingOf = (part: Part) => part.slotEntry?.normal ?? part.approach?.clone(
 const minBy = <T>(items: T[], score: (item: T) => number) =>
   items.reduce((best, item) => (score(item) < score(best) ? item : best))
 
-/** All the Parts of one Assembly, ready to be posed at any Step. */
 export class AssemblyModel {
   readonly guide: Guide
   readonly parts: Part[]
@@ -63,7 +57,6 @@ export class AssemblyModel {
   readonly finishedBox: Box3
   readonly dimensionCenter = vector(0, 0, 0)
 
-  /** What poseBuild plays: the Steps that change something on the frame, with the Parts to show. */
   private readonly buildSteps: { stepNumber: number; shown: Set<Part> }[]
   private readonly shownInStep: Set<Part>[]
 
@@ -114,7 +107,6 @@ export class AssemblyModel {
     for (const part of parts) this.finishedBox.union(this.boxOfPart(part, finished, 1))
   }
 
-  /** Where poseBuild is in the middle of this Step, or of the next one that changes the frame. */
   buildPosition(stepNumber: number) {
     const index = this.buildSteps.findIndex((step) => step.stepNumber >= stepNumber)
     return index < 0 ? 1 : (index + 0.45) / this.buildSteps.length
@@ -128,7 +120,6 @@ export class AssemblyModel {
     return this.timelines[stepNumber - 1]!
   }
 
-  /** Space the Step takes up in the world at each Progress. */
   boxOfStep(stepNumber: number, progresses: number[]) {
     const step = this.step(stepNumber)
     const timeline = this.timeline(stepNumber)
@@ -142,7 +133,6 @@ export class AssemblyModel {
     return new Box3().setFromPoints([this.toWorld(box.min, step), this.toWorld(box.max, step)])
   }
 
-  /** Puts every Part where it is at this moment of the Step. */
   poseStep(stepNumber: number, progress: number, pose: Pose = {}) {
     const step = this.step(stepNumber)
     const timeline = this.timeline(stepNumber)
@@ -167,10 +157,6 @@ export class AssemblyModel {
     }
   }
 
-  /**
-   * Puts the Parts in place for a build from the first Part (0) to the last (1).
-   * Subassemblies stay out of sight until they dock.
-   */
   poseBuild(position: number) {
     this.showDimension(undefined)
     const at = this.buildSteps.length * position
@@ -214,7 +200,6 @@ export class AssemblyModel {
     return true
   }
 
-  /** Height of the lowest visible Part as posed now. The floor stays under it. */
   lowestPoint() {
     this.pivot.updateMatrixWorld()
     let lowest = Infinity
@@ -230,7 +215,6 @@ export class AssemblyModel {
     return this.group.localToWorld(point.clone())
   }
 
-  /** Where a close-up camera should stand to see one Part of the Phase. */
   closeUpView(stepNumber: number, phase: Phase): View | undefined {
     const step = this.step(stepNumber)
     const viewDirection = vector(...step.viewDirection).normalize()
@@ -290,12 +274,10 @@ export class AssemblyModel {
     return turned.setY(turned.y + axisHeight)
   }
 
-  /** Turns a direction from the Model into the world. */
   private turn(direction: Vector3, step: Step) {
     return direction.clone().applyAxisAngle(X, turnAngle(step))
   }
 
-  /** Turns a direction from the world into the Model. */
   private turnBack(direction: Vector3, step: Step) {
     return direction.clone().applyAxisAngle(X, -turnAngle(step))
   }

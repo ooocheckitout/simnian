@@ -1,4 +1,3 @@
-// Draws the picture sheets of one Assembly as download links: /pictures.html?id=<assembly id>
 import { Box3, DirectionalLight, OrthographicCamera, Vector3 } from 'three'
 import { AssemblyModel, turnAngle } from '../engine/AssemblyModel'
 import { stepAim } from '../engine/BuildScene'
@@ -33,7 +32,6 @@ function addDownload(name: string, blob: Blob) {
   document.body.append(image)
 }
 
-/** Draws one picture after another and puts them in a grid. */
 async function drawSheet(
   name: string,
   [width, height]: [number, number],
@@ -83,7 +81,6 @@ async function drawAssembly(model: AssemblyModel) {
     renderer.render(scene, orbit.camera)
   })
 
-  // Search results and shared links show this one, so it holds a Part on its way in.
   resize(1200, 900)
   orbit.resize(1200, 900, { left: 0, right: 0, top: 60, bottom: 60 })
   orbit.aimAt({ box: finishedBox, ...SHOWCASE_VIEW })

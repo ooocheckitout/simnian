@@ -33,9 +33,6 @@ import {
   type Point2,
 } from '../engine/primitives'
 
-// Scaled from the side view on page 14 and the front view on page 10, where the stand is
-// 925 mm long, 785 mm high and 575 mm wide. Most side outlines are in Model coordinates.
-
 const POST_Z = 266.5
 const TUBE = 42
 const POST = 36
@@ -44,7 +41,6 @@ const LEAN = Math.atan2(0.6077, 0.7959)
 const UP_POST = vector(-Math.sin(LEAN), Math.cos(LEAN), 0)
 const SEATWARD_OF_POST = vector(-Math.cos(LEAN), -Math.sin(LEAN), 0)
 
-/** A point beside the tilted post: up from the top of the lower tube, and towards the seat. */
 const onPost = (up: number, seatward: number): Point2 => [
   476 + up * UP_POST.x + seatward * SEATWARD_OF_POST.x,
   520.5 + up * UP_POST.y + seatward * SEATWARD_OF_POST.y,
@@ -61,7 +57,6 @@ const curvedSlot = (center: Point2, radius: number, from: number, to: number): P
   ...arc(center, radius + 4.5, to, from),
 ]
 
-/** A slot between two points. */
 function slot([x0, y0]: Point2, [x1, y1]: Point2, radius = 4.5): Point2[] {
   const angle = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI
   return [
@@ -72,8 +67,6 @@ function slot([x0, y0]: Point2, [x1, y1]: Point2, radius = 4.5): Point2[] {
 
 const mirrored = (at: (z: number) => BufferGeometry[], z: number) =>
   [-z, z].flatMap(at)
-
-// Frame
 
 const PIVOT: Point2 = [549, 381]
 const PIVOT_KNOB: Point2 = [516, 386]
@@ -115,7 +108,6 @@ const uprights = merge([
 
 const POST_FOOT = -120
 const POST_HEAD = 308
-/** Bolts of the wheel plate. The first is the tilting point. */
 const WHEEL_PLATE_BOLTS: Point2[] = [
   [300.7, 763],
   [275, 736],
@@ -196,7 +188,6 @@ const rearLegs = merge([
     ),
     3,
   ).translate(0, 0, -POST_Z + TUBE / 2 + 1.5),
-  // The pedal frame turns between these ears.
   ...[-209, -163, 163, 209].map((z) =>
     extrude(
       drill(
@@ -228,7 +219,6 @@ const pedalFrame = merge([
     PEDAL_RAIL_Z,
   ),
   box(29, 20, 430).translate(605, 25, 0),
-  // The low middle of the front bar, with a grip.
   orient(
     extrude(
       drill(
@@ -250,8 +240,6 @@ const pedalFrame = merge([
   ),
 ])
 
-// Pedals
-
 const PEDAL_TILT = Math.atan2(42, 322)
 const PEDAL_REAR_BOLT: Point2 = [507, 81.5]
 const PEDAL_FRONT_BOLT: Point2 = [701, 108]
@@ -263,7 +251,6 @@ const PEDAL_BRACKET_Z = 209
 
 const slotRows = [388, 362, 290, 264, 192, 166, 86, 60, 32, 4]
 
-/** Around its rear bolt, before it tilts. */
 const pedalPlate = merge([
   orient(
     extrude(
@@ -307,7 +294,6 @@ const pedalPlate = merge([
   ),
 ])
 
-/** Around z = 0, with its feet pointing inwards. */
 const pedalBracket = (side: 1 | -1) => merge([
   extrude(
     drill(
@@ -342,8 +328,6 @@ const pedalBracket = (side: 1 | -1) => merge([
   box(45, 3, 40).translate(508.5, 61.5, -side * 22),
 ])
 
-// Wheel plate
-
 const patternHoles: Hole[] = [
   [35.5, 39.2],
   [101.5, 39.2],
@@ -369,7 +353,6 @@ const wheelPlateOutline: Point2[] = [
   [208, 287.5],
 ]
 
-/** The strip that hangs from an edge of the wheel plate. */
 function skirt([x0, z0]: Point2, [x1, z1]: Point2) {
   const length = Math.hypot(x1 - x0, z1 - z0)
   return box(3, 18, length)
@@ -412,8 +395,6 @@ const wheelPlate = merge([
     286,
   ),
 ])
-
-// Shifter, on the left like in the manual
 
 const SHIFTER_BOLTS_UP = [88, 201.5]
 const ARM_BOLTS = [326, 236]
@@ -575,8 +556,6 @@ const handbrakePlate = merge([
   upright(3, 58, [600, 627], [-484, -426], []),
 ])
 
-// Cradle
-
 const CRADLE_BOLT: Point2 = [60, 14]
 const LEG_BOLT: Point2 = [271, 55]
 
@@ -616,8 +595,6 @@ const cradle = merge([
   ),
 ])
 
-// Hardware
-
 const KNOB_HEAD: Point2[] = [90, 210, 330].flatMap((corner) =>
   arc(
     [15 * Math.cos((corner * Math.PI) / 180), 15 * Math.sin((corner * Math.PI) / 180)],
@@ -635,7 +612,6 @@ const knob = (length: number) =>
     extrudeAlong(polygon(KNOB_HEAD), 13, Z, X, vector(0, 9, 0)),
   ])
 
-/** The top of its nut is at 0, where it meets the tube. */
 const foot = merge([
   cylinder(3.9, 18, 9, 12),
   hexNut(8, 4, 6).translate(0, -6, 0),
@@ -664,7 +640,6 @@ const hinged = ([x, y]: Point2, angle: number) => ({
   hinge: { pivot: vector(x, y, 0), angle: degrees(angle) },
 })
 
-/** Hardware that comes fitted, so it does not travel. */
 const fitted = (parts: Part[]) =>
   parts.map((piece): Part => ({ ...piece, approach: undefined, phase: undefined }))
 
@@ -675,7 +650,6 @@ function frameParts(): Part[] {
     part('Wheel stand', 6.1, rearLegs, ORIGIN, { subassembly: legs }),
     part('Wheel stand', 6.1, posts, ORIGIN),
     part('Wheel stand', 6.1, pedalFrame, ORIGIN, { subassembly: folded }),
-    // Last, because the picture of the Part Number shows the last one.
     part('Wheel stand', 6.1, uprights, ORIGIN),
     ...SIDES.flatMap((side) => {
       const outward = outwardFrom(side)

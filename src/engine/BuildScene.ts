@@ -24,7 +24,6 @@ interface BuildSceneOptions {
 
 const START_DELAY = 700
 const TURNTABLE_SPEED = 0.0003
-// Stops just before the next Phase, so a replayed Phase stays the current one.
 const PHASE_END = 1e-4
 
 export function stepAim(model: AssemblyModel, stepNumber: number, progresses = [0, 1]) {
@@ -36,7 +35,6 @@ export function stepAim(model: AssemblyModel, stepNumber: number, progresses = [
   }
 }
 
-/** Plays the Steps of one Assembly. */
 export class BuildScene {
   private readonly canvas: HTMLCanvasElement
   private readonly closeUpCanvas: HTMLCanvasElement
@@ -88,7 +86,6 @@ export class BuildScene {
     this.replay(START_DELAY)
   }
 
-  /** Shows the finished Assembly on a turntable. */
   complete() {
     this.isComplete = true
     this.orbit.aimAt({ box: this.model.finishedBox, ...SHOWCASE_VIEW })
@@ -147,7 +144,6 @@ export class BuildScene {
     if (!clientWidth || !clientHeight) return
     this.renderer.setSize(clientWidth, clientHeight, false)
     this.orbit.resize(clientWidth, clientHeight, this.insets(clientWidth, clientHeight))
-    // Resizing clears the canvas, so draw now instead of on the next frame.
     this.render()
   }
 
@@ -217,7 +213,6 @@ export class BuildScene {
     return { x: ((point.x + 1) / 2) * clientWidth, y: ((1 - point.y) / 2) * clientHeight }
   }
 
-  /** Shows the running Phase, or the last one with a close-up when the Step is built. */
   private renderCloseUp() {
     const { model, stepNumber, floor } = this
     if (this.isComplete || model.step(stepNumber).isFinished) return false

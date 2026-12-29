@@ -37,7 +37,6 @@ const items = computed(() =>
         id: partNumber ?? label,
         name: partNumber ?? label,
         description: label,
-        // The tiles show plain counts: "4X" and "X4" both read as 4.
         quantity: quantity.replace(/^x|x$/i, ''),
         tool: undefined,
       })),

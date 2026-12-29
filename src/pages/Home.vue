@@ -20,7 +20,6 @@ usePageHead({
 
 let isGone = false
 
-// Showcase: every Assembly builds itself, or the saved build waits at its Step.
 const showcaseCanvas = useTemplateRef('showcaseCanvas')
 const builds = ref<SavedBuild[]>([])
 const heldStep = computed(() => builds.value[0]?.stepNumber)
@@ -35,7 +34,6 @@ const showcaseInsets = (width: number, height: number) =>
     : { left: width * 0.37, right: width * 0.03, top: 36, bottom: 84 }
 
 onMounted(async () => {
-  // The prerendered HTML knows no saved builds, so they come in after mounting.
   builds.value = savedBuilds()
   shown.value = findGuide(builds.value[0]?.assemblyId ?? '') ?? guides[0]!
   isPlaying.value = !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -59,14 +57,12 @@ function togglePlaying() {
   else showcase?.pause()
 }
 
-// Finder: search by brand or model.
 const query = ref('')
 const manufacturer = ref('')
 const manufacturers = [...new Set(guides.map((guide) => guide.manufacturer))]
 
 const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
-/** Matches brand and model, with or without the spaces and dashes: "simlab", "gt1 evo". */
 const matches = computed(() => {
   const words = normalize(query.value).split(' ')
   return guides.filter((guide) => {
@@ -95,7 +91,6 @@ function clearSearch() {
   manufacturer.value = ''
 }
 
-// Tiles: moving the pointer over a picture plays the build.
 const buildSheets = import.meta.glob<string>('../assets/*/build.webp', {
   eager: true,
   query: '?url',
@@ -129,7 +124,6 @@ function scrub(event: PointerEvent, id: string) {
   scrubbed.value = { id, picture: Math.max(0, Math.min(LAST_PICTURE, picture)) }
 }
 
-// Close-ups: one Phase each, on repeat.
 const CLIPS = [
   {
     id: 'gt1-evo',
@@ -159,7 +153,6 @@ const closeUpCanvases = useTemplateRef<HTMLCanvasElement[]>('closeUpCanvases')
 let closeUps: CloseUpScene | undefined
 let closeUpObserver: IntersectionObserver | undefined
 
-// Loads three more models, so wait until the section is near.
 onMounted(() => {
   closeUpObserver = new IntersectionObserver(
     async (entries) => {

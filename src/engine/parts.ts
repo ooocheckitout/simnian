@@ -60,13 +60,8 @@ function thicknessOf(geometry: BufferGeometry) {
 }
 
 interface FastenOptions {
-  /** How far from its place the first layer starts. */
   reach?: number
   half?: 1 | 2
-  /**
-   * For bolts inside a bracket: they enter from this side,
-   * then drop into the hole from as far as the bolt is long.
-   */
   enterFrom?: { offset: Vector3; lift: number }
 }
 
@@ -136,7 +131,6 @@ export function bracket(
   const firstSurface = move(corner, secondNormal, 20)
   const secondSurface = move(corner, firstNormal, 20)
   const { geometry = cornerBracket, wall = BRACKET_WALL } = kit
-  // Both sides on one Page: one after the other, because their paths cross in the corner.
   const halfOf = (half: 1 | 2, otherPage: number) => (otherPage === page ? half : undefined)
   const boltTo = (boltPage: number, surface: Vector3, normal: Vector3, half: 1 | 2) =>
     fasten(boltPage, move(surface, normal, wall), normal, kit.layers, subassembly, {

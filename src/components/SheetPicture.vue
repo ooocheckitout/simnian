@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// One picture out of a sheet of equal 4:3 pictures.
 defineProps<{ src?: string; index: number; columns: number }>()
 </script>
 

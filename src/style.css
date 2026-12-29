@@ -11,7 +11,6 @@
   --color-accent: #ffc800;
 }
 
-/* The model and the panel side by side, also on a phone held sideways. */
 @custom-variant wide {
   @media (min-width: 48rem), (orientation: landscape) and (min-width: 36rem) {
     @slot;

@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import type { GuideEntry } from './engine/guide'
 
-/** Every guide, in the order of the start page. The id is the route name and the path. */
 export const guides: GuideEntry[] = [
   {
     id: 'gt1-evo',
@@ -53,7 +52,7 @@ export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: () => import('./pages/Home.vue') },
   ...guides.map(
     ({ id, stepCount, page }): RouteRecordRaw => ({
-      path: `/${id}/:stepNumber(\\d+)?`,
+      path: `/${id}/:stepNumber(\\d+)?/`,
       name: id,
       component: page,
       props: ({ params }) => ({ stepNumber: Math.min(Number(params.stepNumber) || 1, stepCount) }),

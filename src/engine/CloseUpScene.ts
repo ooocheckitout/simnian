@@ -19,7 +19,6 @@ const LOOP_TIME = 3600
 const MOVE_TIME = 2400
 const STILL_AT = 0.55
 
-/** Repeats one Phase of a Step on each canvas. */
 export class CloseUpScene {
   private readonly renderer = createRenderer()
   private readonly scene = createLitScene(this.renderer)
@@ -73,7 +72,6 @@ export class CloseUpScene {
   private render({ canvas, model, stepNumber, phase, view }: LoadedClip, moved: number) {
     const segment = model.timeline(stepNumber).segments.find((entry) => entry.phase === phase)
     if (!segment) return
-    // Just short of the end, so the next Phase does not start.
     const progress = segment.from + (segment.to - segment.from) * moved * 0.9999
     this.renderer.setSize(canvas.clientWidth, canvas.clientHeight, false)
     model.poseStep(stepNumber, progress, { upTo: phase, markedPhase: phase })

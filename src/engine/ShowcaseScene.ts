@@ -8,7 +8,6 @@ interface ShowcaseSceneOptions {
   canvas: HTMLCanvasElement
   guides: GuideEntry[]
   start: GuideEntry
-  /** Holds the start Assembly at this Step instead of playing. */
   heldStep?: number
   insets: (width: number, height: number) => Insets
   onShow: (guide: GuideEntry) => void
@@ -18,7 +17,6 @@ interface ShowcaseSceneOptions {
 const BUILD_TIME = 9000
 const REST_TIME = 2600
 
-/** Builds one Assembly after another. */
 export class ShowcaseScene {
   private readonly options: ShowcaseSceneOptions
   private readonly renderer: WebGLRenderer
@@ -56,7 +54,6 @@ export class ShowcaseScene {
     this.renderer.setAnimationLoop(this.tick)
   }
 
-  /** Puts an Assembly on the stage and builds it from its first Part. */
   async show(guide: GuideEntry) {
     this.wanted = guide
     const model = await this.load(guide)

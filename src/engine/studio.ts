@@ -20,7 +20,6 @@ import type { Finish, Guide } from './guide'
 
 export const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** The angle every finished Assembly is shown from, in radians. */
 export const SHOWCASE_VIEW = { azimuth: -0.62, elevation: 0.42 }
 
 const EDGE_ANGLE = 35
@@ -80,7 +79,6 @@ export function createLitScene(renderer: WebGLRenderer) {
   return scene
 }
 
-/** A lit scene with a sun and a floor that catches its shadow. */
 export function createStudio(renderer: WebGLRenderer) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap

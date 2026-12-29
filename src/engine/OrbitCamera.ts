@@ -10,16 +10,13 @@ export interface Insets {
 
 interface Aim {
   box: Box3
-  /** Radians around the vertical axis. */
   azimuth: number
-  /** Radians above the horizon. */
   elevation: number
 }
 
 const EASE = 320
 const SPIN_DECAY = 260
 
-/** Keeps a box in frame, eases to a new aim, and turns with the pointer. */
 export class OrbitCamera {
   readonly camera = new PerspectiveCamera(24, 1, 50, 20000)
 
@@ -79,7 +76,6 @@ export class OrbitCamera {
     this.hasTurned = true
   }
 
-  /** Skips the easing. */
   jump() {
     if (!this.aim) return
     this.fit()
@@ -89,7 +85,6 @@ export class OrbitCamera {
     this.place()
   }
 
-  /** Returns whether the view changed. */
   update(elapsed: number, isStill: boolean) {
     if (!this.aim) return false
     let hasChanged = this.hasTurned

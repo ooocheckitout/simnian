@@ -186,7 +186,6 @@ const uprightPlate = (inside: Face) =>
     10,
     [
       ...[-60, 60].flatMap((y) => [-80, 80].map((x) => hole(x - leanOffset(y), y))),
-      // The centre of the plate is 80 mm above the foot of the upright.
       ...UPRIGHT_PLATE_BOLTS.map(({ along, forward }) =>
         countersink(
           forward * Math.cos(LEAN) - along * Math.sin(LEAN) + leanOffset(80),
@@ -243,10 +242,6 @@ const wheelDeck = merge([
 
 const BOX_WALL = 10
 
-/**
- * A box open to both sides. The corners run counterclockwise,
- * and wall `i` goes from corner `i` to the next one, with its bolts measured from its start.
- */
 function boxBracket(outer: Point2[], inner: Point2[], bolts: Partial<Record<number, number[]>>) {
   const walls = outer.map((from, i) => {
     const next = (i + 1) % outer.length
@@ -281,7 +276,6 @@ const POST_BASE: Point2 = [300, 100]
 const POST_LENGTH = 320
 const POST_BOLTS_X = [188, 222]
 
-/** The face of the leaning upright that looks at the seat. */
 const uprightFaceX = (y: number) => UPRIGHT_FOOT_X - leanOffset(y) - 60 / Math.cos(LEAN)
 
 const arm = { bottom: SIDE_ARM_BOTTOM, top: SIDE_ARM_BOTTOM + 80 }
@@ -550,7 +544,6 @@ function uprightParts(side: Side): Part[] {
 
 function wheelDeckParts(): Part[] {
   const along = 760
-  // The bolts wait inside the deck, so they come down with it.
   const subassembly = { dockPage: 13, parkOffset: scale(LEAN_UP, 240) }
   return [
     part('D1', 13, wheelDeck, onUpright(along, 0, 0), { rotation: LEANING, subassembly }),

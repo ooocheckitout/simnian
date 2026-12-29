@@ -9,7 +9,6 @@ export const createApp = ViteSSG(
   { routes, scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 } },
   ({ router, isClient }) => {
     if (!isClient) return
-    // Moving between the Steps of one guide is not a new visit.
     router.afterEach((to, from) => {
       if (to.name === from.name) return
       countVisit(to.name === 'home' ? undefined : String(to.name))
@@ -17,7 +16,6 @@ export const createApp = ViteSSG(
   },
 )
 
-/** The build writes one HTML file for each of these: the start page, every guide and every Step. */
 export async function includedRoutes() {
   const pages = await Promise.all(guides.map(({ page }) => page()))
   return [

@@ -64,7 +64,6 @@ export interface Step {
   isFinished?: boolean
   isFocused?: boolean
   isFlipped?: boolean
-  /** Lies on its left side, so the underside faces the viewer. */
   isOnItsSide?: boolean
   hasCloseUpFromBelow?: boolean
 }
@@ -72,9 +71,7 @@ export interface Step {
 export interface Subassembly {
   dockPage: number
   parkOffset: Vector3
-  /** Parks turned around a hinge along Z, by an angle in radians. */
   hinge?: { pivot: Vector3; angle: number }
-  /** The larger Subassembly this one docks into, when that is still parked. */
   parent?: Subassembly
 }
 
@@ -91,9 +88,7 @@ export interface Part {
   rotation: Quaternion
   phase?: Phase
   approach?: Vector3
-  /** The offset where the Approach turns, for a Part that enters a bracket from the side. */
   approachTurn?: Vector3
-  /** Moves in the first or the second half of its Phase, when both at once would collide. */
   half?: 1 | 2
   slotEntry?: SlotEntry
   subassembly?: Subassembly
@@ -101,7 +96,6 @@ export interface Part {
 
 export type Finish = 'profile' | 'plate' | 'cap' | 'strip' | 'steel'
 
-/** The first pattern that matches a Part Number sets its Finish. Anything else is steel. */
 export type Finishes = Partial<Record<Finish, RegExp>>
 
 export type ToolPicture = 'hex-key' | 'spanner' | 'screwdriver' | 'mallet' | 'tape-measure'
@@ -117,7 +111,6 @@ export interface BoxPart {
   partNumber: string
   name: string
   quantity: number
-  /** Borrows the picture of a similar Part that is in the Model. */
   picture?: { partNumber: string; scale?: number }
 }
 
@@ -127,7 +120,6 @@ export interface Box {
   groups: { name: string; parts: BoxPart[] }[]
 }
 
-/** What the routes and the start page know about a guide without loading it. */
 export interface GuideEntry {
   id: string
   name: string
@@ -137,10 +129,8 @@ export interface GuideEntry {
 }
 
 interface GuideContent {
-  /** Title and description in search results and shared links. */
   title: string
   description: string
-  /** The Part Numbers on the parts sheet, in order. */
   partNumbers: string[]
   flipAxisHeight: number
   steps: Step[]
@@ -153,7 +143,6 @@ interface GuideContent {
 export interface Guide extends GuideEntry, GuideContent {
   manualUrl: string
   pictures: {
-    /** One moment of the build, for search results and shared links. */
     cover: string
     partsSheet: string
     stepsSheet: string
@@ -161,7 +150,6 @@ export interface Guide extends GuideEntry, GuideContent {
   }
 }
 
-/** Joins what a page writes with its entry in `routes.ts` and its files in `src/assets/<id>`. */
 export function defineGuide({
   id,
   files,
@@ -198,7 +186,6 @@ export const boxPart = (
   picture?: BoxPart['picture'],
 ): BoxPart => ({ partNumber, name: name.replace(/ mm$/, '\u00a0mm'), quantity, picture })
 
-// The grids that `src/dev/pictures.ts` draws.
 export const BUILD_SHEET = { columns: 4, count: 12 }
 export const PARTS_COLUMNS = 8
 export const STEPS_COLUMNS = 6

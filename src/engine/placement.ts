@@ -45,7 +45,6 @@ function applySlotEntry(target: Object3D, { normal, across }: SlotEntry, progres
 
 const remaining = (progress: number) => 1 - MathUtils.smoothstep(progress, 0, 1)
 
-/** Progress within the first or the second half. */
 const inHalf = (progress: number, half: 1 | 2) =>
   MathUtils.clamp(progress * 2 - (half - 1), 0, 1)
 

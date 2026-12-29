@@ -52,7 +52,6 @@ const uprightEndCap = box(120, 3, 40)
 const seatRailEndCap = box(3, 40, 40)
 const postEndCap = box(40, 3, 40)
 
-/** The bolts to the upright have their heads inside, the bolts to the rail outside. */
 const uprightPlate = (outside: Face) =>
   plate(polygon(rectangle(-100, -80, 100, 80)), 10, [
     ...[-40, 40].flatMap((x) =>
@@ -169,7 +168,6 @@ const wheelDeck = merge([
 const TRAY_TILT = Math.atan2(78, 326)
 const TRAY_BOLTS = [45, 85, 180, 220, 260, 300]
 
-/** A point on the middle line of the tilted tray. */
 const trayPoint = (forward: number): Point2 => [
   1012 + forward * Math.cos(TRAY_TILT) + 22 * Math.sin(TRAY_TILT),
   212 + forward * Math.sin(TRAY_TILT) - 22 * Math.cos(TRAY_TILT),

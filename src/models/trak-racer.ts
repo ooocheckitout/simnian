@@ -124,7 +124,6 @@ const seatLever = new TubeGeometry(
 const mirrorAcross = (side: Side, points: Point2[]) =>
   points.map(([x, across]): Point2 => [x, side * across])
 
-/** A flange against each rail end, with a web between them. */
 function connectorBlock(height: RailHeight, side: Side) {
   const flange = (x: number, from: number, to: number, bolts: number) =>
     orient(
@@ -262,7 +261,6 @@ const pedalSideOutline: Point2[] = [
   [960, 60],
 ]
 
-/** The two long slots hold countersunk screws. The handles go through their own holes. */
 const pedalSide = (outside: Face, handles: Point2[]) => plate(
   cut(
     cut(
@@ -318,14 +316,12 @@ const pedalPlate = (underside: Face) => plate(
 ).rotateX(Math.PI / 2)
 
 const handle = merge([
-  // An M8 x 25 stud, 1.5 mm short of the slot floor while the nut holds it loosely.
   capBolt(23),
   cylinder(8, 14, 7, 16),
   box(60, 11, 11).rotateZ(0.35).translate(26, 22, 0),
 ])
 
 const trimStrip = (length: number) => box(length, 8, 2)
-/** Cut where the upright and its brackets cover the slot. */
 const frontTrimStrip = merge([
   trimStrip(338).translate(-219, 0, 0),
   trimStrip(238).translate(271, 0, 0),
@@ -495,7 +491,6 @@ function buildTrakRacer({
       parkOffset: vector(0, 160, 0),
       parent: seatDock,
     }
-    // Bolts that wait while the sliders come down must come down with them.
     const sliderBoltDock = (page: number) =>
       page === pages.seatSliderDock ? subassembly : seatDock
     return [
@@ -759,7 +754,6 @@ function buildTrakRacer({
         ]
     const oriented = (geometry: BufferGeometry) =>
       isAbove ? geometry.clone().rotateX(Math.PI) : geometry
-    // Turning the plate over for the upper mount also swaps its faces.
     const outsideOf = (railSide: Side) => (isAbove ? otherSide(railSide) : railSide)
     const handleHoles = handles.map(({ x, y }): [number, number] => [x, away.y * (y - base)])
     return [
@@ -894,7 +888,6 @@ function buildTrakRacer({
           inward,
           [FLAT_20],
           subassembly,
-          // The two arms face each other, so there is little room between them.
           { reach: 60 },
         ),
       ]),
@@ -908,7 +901,6 @@ function buildTrakRacer({
       ...[-40, 40].flatMap((offset) =>
         fasten(
           pages.wheelSpacers,
-          // The screw stops flush with the spacer, as the manual asks.
           vector(
             SPACER_BOLT_X,
             WHEEL_ARM_Y + offset,

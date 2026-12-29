@@ -12,7 +12,6 @@ const isValid = ({ assemblyId, stepNumber }: SavedBuild) => {
   return Number.isInteger(stepNumber) && stepNumber > 1 && stepNumber <= stepCount
 }
 
-/** Unfinished builds, the latest first. */
 export function savedBuilds(): SavedBuild[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
@@ -26,12 +25,9 @@ function write(assemblyId: string, latest: SavedBuild[]) {
   const others = savedBuilds().filter((build) => build.assemblyId !== assemblyId)
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([...latest, ...others]))
-  } catch {
-    // Storage can be blocked or full. The guide works without it.
-  }
+  } catch {}
 }
 
-/** Opening the first Step is not a start, so it saves nothing. */
 export const saveBuild = (assemblyId: string, stepNumber: number) => {
   if (stepNumber > 1) write(assemblyId, [{ assemblyId, stepNumber }])
 }

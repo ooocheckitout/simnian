@@ -79,11 +79,6 @@ const COUNTERBORE_RADIUS = 9
 const BOLT_HOLE_RADIUS = 4.4
 const SLIT = 0.005
 
-/**
- * A profile with bolt holes through every slot of its X faces, counterbored to the slot floor
- * on one of them. The section is split along the middle of those slots,
- * so each hole is a place where the pieces stand apart.
- */
 export function drilledProfile(
   height: ProfileHeight,
   length: number,
@@ -93,7 +88,6 @@ export function drilledProfile(
 ) {
   const { outline, coreCenters, slotCenters } = profileOutline(height, hasFlatFaces)
   const floorX = 20 - SLOT_DEPTH
-  /** From one slot floor to the other, around the core hole. */
   const cutLine = (center: number, side: 1 | -1) => [
     [side * floorX, center - side * SLIT] as Point2,
     ...Array.from({ length: 9 }, (_, i): Point2 => {
@@ -179,7 +173,6 @@ const footLayer = (holeRadius: number, thickness: number, bottom: number) =>
   )
 
 export const BRACKET_WALL = 2.3
-/** Thick enough for the head of `flatBolt`. */
 export const SUNK_BRACKET_WALL = 4.5
 
 const bracketWall = (outline: Point2[], slot: Point2[], x: Vector3, y: Vector3) =>
@@ -278,7 +271,6 @@ interface TallBracket {
   size: number
   wall: number
   middle: Shape
-  /** Distance of the bolts from the corner, along X and along Y. */
   bolts: [alongX: number, alongY: number]
   isSunk?: boolean
 }

@@ -64,7 +64,6 @@ const extrudeForward = (shape: Shape, depth: number) =>
 export const extrude = (shape: Shape, depth: number) =>
   extrudeForward(shape, depth).translate(0, 0, -depth / 2)
 
-/** Turns a geometry so that its X and Y point along these directions. */
 export const orient = (
   geometry: BufferGeometry,
   x: Vector3,
@@ -82,10 +81,6 @@ export const extrudeAlong = (
 
 const CURVE_SEGMENTS = 8
 
-/**
- * Extrudes a shape in layers and moves the points of each layer.
- * Two layers at one height make a shoulder.
- */
 export function extrudeLayers(
   shape: Shape,
   heights: number[],
@@ -104,7 +99,6 @@ export function extrudeLayers(
     const [x, y] = place(positions.getX(i), positions.getY(i), layer)
     positions.setXYZ(i, x, y, heights[layer]!)
   }
-  // The end faces need new triangles, because the old ones can fold over when a hole changes size.
   const walls = geometry.groups[1]!
   const points = [
     ...endFace(shape, (x, y) => place(x, y, 0), heights[0]!, -1),
@@ -113,7 +107,6 @@ export function extrudeLayers(
   ]
   const layered = new BufferGeometry()
   layered.setAttribute('position', new Float32BufferAttribute(points, 3))
-  // Unused, but merge needs the same attributes on every geometry.
   layered.setAttribute('uv', new Float32BufferAttribute(new Float32Array((points.length / 3) * 2), 2))
   layered.computeVertexNormals()
   return layered
@@ -132,15 +125,12 @@ function endFace(shape: Shape, place: (x: number, y: number) => Point2, height: 
   })
 }
 
-/** The front of a plate faces its local Z, the back faces away from it. */
 export type Face = 1 | -1
 
-/** A hole through a plate, with optional room for a bolt head. */
 export interface Bore {
   x: number
   y: number
   radius: number
-  /** Turns the hole into a slot along X. */
   slotLength?: number
   sink?: { face: Face; radius: number; depth: number; isCone: boolean }
 }
@@ -155,14 +145,12 @@ export const counterbore = (
   depth: number,
 ): Bore => ({ ...hole(x, y), sink: { face, radius, depth, isCone: false } })
 
-/** Fits the head of `flatBolt`. */
 export const countersink = (x: number, y: number, face: Face, slotLength = 0): Bore => ({
   ...hole(x, y, 4.3),
   slotLength,
   sink: { face, radius: 8.2, depth: 4.5, isCone: true },
 })
 
-/** A plate, centred like `extrude`. All sinks on one face share a depth. */
 export function plate(shape: Shape, thickness: number, bores: Bore[]) {
   const widest = ({ radius, sink }: Bore) => Math.max(radius, sink?.radius ?? 0)
   for (const bore of bores) {
@@ -183,7 +171,6 @@ export function plate(shape: Shape, thickness: number, bores: Bore[]) {
     const fromFace = sink.face === 1 ? 5 - layer : layer
     if (fromFace === 0) return sink.radius
     if (!sink.isCone) return fromFace === 1 ? sink.radius : radius
-    // A thin plate ends before the cone does.
     const share = Math.min(1, thickness / sink.depth)
     return sink.radius + (radius - sink.radius) * share
   }

@@ -10,7 +10,6 @@ declare global {
   }
 }
 
-/** Counts a hit in GoatCounter, after its script has loaded. Blocked scripts count nothing. */
 function count(hit: Hit) {
   if (window.goatcounter?.count) return window.goatcounter.count(hit)
   document
@@ -18,7 +17,6 @@ function count(hit: Hit) {
     ?.addEventListener('load', () => window.goatcounter?.count?.(hit), { once: true })
 }
 
-// The GoatCounter account also counts another site, so every path names this one.
 export const countVisit = (assemblyId = '') =>
   count({ path: `/simnian.com/${assemblyId}`, title: `Simnian ${assemblyId}`.trim() })
 

@@ -14,7 +14,6 @@ test('builds the GT1-EVO', async ({ page }) => {
   await button('All counted').click()
 
   await expect(button('Next step')).toBeVisible()
-  // The label of the previous step stays for a moment.
   await expect(stepBuilt).toBeHidden()
   while (await button('Next step').isVisible()) {
     await expect(stepBuilt).toBeVisible()
