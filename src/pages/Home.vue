@@ -11,9 +11,9 @@ import { savedBuilds, type SavedBuild } from '../progress'
 import { findGuide, guides } from '../routes'
 
 usePageHead({
-  title: 'Sim rig assembly instructions: see every step in 3D',
+  title: '3D assembly manuals for sim racing',
   description:
-    'Your sim rig came in pieces and the manual is flat drawings? See where every part and bolt goes. For Sim-Lab, Trak Racer, GT Omega and Next Level Racing.',
+    'See where every part and bolt goes. In every step. From every side. Interactive 3D assembly guides for sim racing. Based on the official manuals.',
   path: '/',
   picture: cover,
 })

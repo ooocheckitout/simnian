@@ -14,11 +14,9 @@ const BREAK_TABS_QUOTE = {
 
 export const guide = defineGuide({
   id: 'gt1-evo',
-  /** Title in search results. */
-  title: 'Sim-Lab GT1-EVO manual: assembly instructions in 3D',
-  /** What goes wrong with this Manual, for search results and the first Step. */
-  problem:
-    '70 slot-nuts, 28 brackets and one flat drawing per step. Which goes where? Watch every GT1-EVO part move into place in 3D, next to the manual page.',
+  title: 'Sim-Lab GT1-EVO assembly manual',
+  description:
+    "Let's build Sim-Lab GT1-EVO together! Interactive 3D assembly guide for Sim-Lab GT1-EVO cockpit. Based on the official manual.",
   files: import.meta.glob<string>('../assets/gt1-evo/*.{webp,gif,pdf}', {
     eager: true,
     query: '?url',

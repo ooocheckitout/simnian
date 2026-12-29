@@ -15,11 +15,9 @@ const longBolts = [
 
 export const guide = defineGuide({
   id: 'wheel-stand-2',
-  /** Title in search results. */
-  title: 'Next Level Racing Wheel Stand 2.0 manual: assembly in 3D',
-  /** What goes wrong with this Manual, for search results and the first Step. */
-  problem:
-    'Short of M8 x 16 bolts? The Wheel Stand 2.0 box list counts 14, but the steps use 16. See where every bolt and plate goes in 3D, next to the manual page.',
+  title: 'Next Level Racing Wheel Stand 2.0 assembly manual',
+  description:
+    "Let's build Next Level Racing Wheel Stand 2.0 together! Interactive 3D assembly guide for Next Level Racing Wheel Stand 2.0. Based on the official manual.",
   files: import.meta.glob<string>('../assets/wheel-stand-2/*.{webp,gif,pdf}', {
     eager: true,
     query: '?url',

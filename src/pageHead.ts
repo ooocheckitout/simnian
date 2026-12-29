@@ -2,7 +2,6 @@ import { useHead, useSeoMeta } from '@unhead/vue'
 
 interface PageHead {
   title: string
-  /** Names the problem first. */
   description: string
   path: string
   /** URL of the picture on this site. */

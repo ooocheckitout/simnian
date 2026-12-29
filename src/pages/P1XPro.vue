@@ -10,11 +10,9 @@ const SIDE_MOUNT_BRACKET = 'Side Mount Bracket'
 
 export const guide = defineGuide({
   id: 'p1x-pro',
-  /** Title in search results. */
-  title: 'Sim-Lab P1X Pro manual: assembly instructions in 3D',
-  /** What goes wrong with this Manual, for search results and the first Step. */
-  problem:
-    'Left or right? The P1X Pro has mirrored feet and angled plates that fit one side only. Watch each part go on the correct side in 3D, next to the manual page.',
+  title: 'Sim-Lab P1X Pro assembly manual',
+  description:
+    "Let's build Sim-Lab P1X Pro together! Interactive 3D assembly guide for Sim-Lab P1X Pro cockpit. Based on the official manual.",
   files: import.meta.glob<string>('../assets/p1x-pro/*.{webp,gif,pdf}', {
     eager: true,
     query: '?url',

@@ -32,7 +32,7 @@ const props = defineProps<{ guide: Guide; stepNumber: number }>()
 
 usePageHead({
   title: props.guide.title,
-  description: props.guide.problem,
+  description: props.guide.description,
   path: `/${props.guide.id}`,
   picture: props.guide.pictures.cover,
 })

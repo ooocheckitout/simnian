@@ -10,11 +10,9 @@ const keepLoose = (place: string, page: number) => ({
 
 export const guide = defineGuide({
   id: 'gt-omega-prime',
-  /** Title in search results. */
-  title: 'GT Omega Prime manual: assembly instructions in 3D',
-  /** What goes wrong with this Manual, for search results and the first Step. */
-  problem:
-    'Part 13 is an end cap in the GT Omega Prime box list, but the shifter plate in step 4. See which part the manual means in 3D, step by step.',
+  title: 'GT Omega Prime assembly manual',
+  description:
+    "Let's build GT Omega Prime together! Interactive 3D assembly guide for GT Omega Prime cockpit. Based on the official manual.",
   files: import.meta.glob<string>('../assets/gt-omega-prime/*.{webp,gif,pdf}', {
     eager: true,
     query: '?url',

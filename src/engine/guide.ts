@@ -137,8 +137,9 @@ export interface GuideEntry {
 }
 
 interface GuideContent {
+  /** Title and description in search results and shared links. */
   title: string
-  problem: string
+  description: string
   /** The Part Numbers on the parts sheet, in order. */
   partNumbers: string[]
   flipAxisHeight: number

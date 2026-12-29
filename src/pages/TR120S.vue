@@ -19,11 +19,9 @@ const SLIDE_NUTS = { [Phase.SlotNuts]: 'Slide in the slot-nuts' }
 
 export const guide = defineGuide({
   id: 'tr120s',
-  /** Title in search results. */
-  title: 'Trak Racer TR120S manual: assembly instructions in 3D',
-  /** What goes wrong with this Manual, for search results and the first Step. */
-  problem:
-    'TR120S part counts do not add up? Manual step 8 prints 2 feet but draws 4. See what really goes where in 3D, step by step, next to the manual page.',
+  title: 'Trak Racer TR120S assembly manual',
+  description:
+    "Let's build Trak Racer TR120S together! Interactive 3D assembly guide for Trak Racer TR120S cockpit. Based on the official manual.",
   files: import.meta.glob<string>('../assets/tr120s/*.{webp,gif,pdf}', {
     eager: true,
     query: '?url',

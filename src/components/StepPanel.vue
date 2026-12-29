@@ -69,14 +69,13 @@ const pickedDescription = computed(
       {{ isFirst ? `${state.guide.manufacturer} ${state.guide.name} assembly instructions` : state.step.title }}
     </h1>
     <p class="mt-3 text-pretty text-text">
-      <template v-if="isFirst">{{ state.guide.problem }}</template>
+      <template v-if="isFirst">
+        Start here: check the box against this list. Tap what you have counted.
+      </template>
       <template v-else>
         {{ state.step.description }}
         <template v-if="state.step.quote">“{{ state.step.quote.text }}”</template>
       </template>
-    </p>
-    <p v-if="isFirst" class="mt-3 text-pretty text-text">
-      Start here: check the box against this list. Tap what you have counted.
     </p>
 
     <template v-if="isSeatStep">
