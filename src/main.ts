@@ -1,19 +1,11 @@
 import { ViteSSG } from 'vite-ssg'
 import './style.css'
 import App from './App.vue'
-import { countVisit } from './count'
 import { guides, routes } from './routes'
 
 export const createApp = ViteSSG(
   App,
   { routes, scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 } },
-  ({ router, isClient }) => {
-    if (!isClient) return
-    router.afterEach((to, from) => {
-      if (to.name === from.name) return
-      countVisit(to.name === 'home' ? undefined : String(to.name))
-    })
-  },
 )
 
 export async function includedRoutes() {

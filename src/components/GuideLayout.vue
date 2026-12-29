@@ -17,9 +17,8 @@ export interface GuideState {
 <script setup lang="ts">
 import { computed, markRaw, onBeforeUnmount, onMounted, reactive, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { countEvent } from '../count'
 import { usePageHead } from '../pageHead'
-import { forgetBuild, saveBuild, savedBuilds } from '../progress'
+import { forgetBuild, saveBuild } from '../progress'
 import AppIcon from './AppIcon.vue'
 import StepsDialog from './StepsDialog.vue'
 
@@ -60,10 +59,7 @@ watch(
 )
 
 function keepProgress() {
-  const { guide, stepNumber } = props
-  const isResumed = savedBuilds().some((build) => build.assemblyId === guide.id)
-  if (stepNumber > 1 && !isResumed) countEvent('start', guide.id)
-  saveBuild(guide.id, stepNumber)
+  saveBuild(props.guide.id, props.stepNumber)
 }
 
 function goToStep(stepNumber: number) {
@@ -76,7 +72,6 @@ function goToStep(stepNumber: number) {
 function goForward() {
   if (!isLast.value) return goToStep(props.stepNumber + 1)
   forgetBuild(props.guide.id)
-  countEvent('built', props.guide.id)
   state.view = 'complete'
 }
 
