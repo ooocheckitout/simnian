@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { findAssembly } from './assemblies'
+import { countVisit } from './count'
 import AssembliesPage from './pages/AssembliesPage.vue'
 
 export const router = createRouter({
@@ -20,4 +21,10 @@ export const router = createRouter({
     },
     { path: '/:path(.*)*', redirect: { name: 'assemblies' } },
   ],
+})
+
+// Moving between the Steps of one guide is not a new visit.
+router.afterEach((to, from) => {
+  if (to.name === from.name && to.params.assemblyId === from.params.assemblyId) return
+  countVisit(to.params.assemblyId as string | undefined)
 })

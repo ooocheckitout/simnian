@@ -8,7 +8,8 @@ import BuildStage from '../components/BuildStage.vue'
 import ManualPage from '../components/ManualPage.vue'
 import StepPanel from '../components/StepPanel.vue'
 import StepsDialog from '../components/StepsDialog.vue'
-import { forgetBuild, saveBuild } from '../progress'
+import { countEvent } from '../count'
+import { forgetBuild, saveBuild, savedBuilds } from '../progress'
 
 const props = defineProps<{ assembly: Assembly; stepNumber: number }>()
 
@@ -37,6 +38,8 @@ watch(
   ([assemblyId, stepNumber]) => {
     view.value = 'step'
     picked.value = undefined
+    const isResumed = savedBuilds().some((build) => build.assemblyId === assemblyId)
+    if (stepNumber > 1 && !isResumed) countEvent('start', assemblyId)
     saveBuild(assemblyId, stepNumber)
   },
   { immediate: true },
@@ -52,6 +55,7 @@ function goToStep(stepNumber: number) {
 function goForward() {
   if (!isLast.value) return goToStep(props.stepNumber + 1)
   forgetBuild(props.assembly.id)
+  countEvent('built', props.assembly.id)
   view.value = 'complete'
 }
 

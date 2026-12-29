@@ -47,6 +47,14 @@ Steps refer to page numbers, so each assembly keeps the exact manual version it 
 
 Manuals belong to their manufacturers. The MIT license of this repository does not cover them.
 
+## Visitor counts
+
+[GoatCounter](https://ooocheckitout.goatcounter.com) counts visits without cookies. The account is shared with simpicker, so filter the dashboard by `simnian`.
+
+- `/simnian.com/<id>`: a visit to the start page or a guide
+- `simnian start: <id>`: the visitor went past the first Step for the first time
+- `simnian built: <id>`: the visitor tapped "I built it"
+
 ## Deploy
 
 The app uses HTML5 history routing, so the host must serve `index.html` for unknown paths. On Render, add a rewrite rule from `/*` to `/index.html`. Search engines need this too: without it, every guide URL returns 404.
