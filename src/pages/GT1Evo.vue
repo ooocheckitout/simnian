@@ -17,7 +17,7 @@ export const guide = defineGuide({
   title: 'Sim-Lab GT1-EVO assembly manual',
   description:
     "Let's build Sim-Lab GT1-EVO together! Interactive 3D assembly guide for Sim-Lab GT1-EVO cockpit. Based on the official manual.",
-  files: import.meta.glob<string>('../assets/gt1-evo/*.{webp,gif,pdf}', {
+  files: import.meta.glob<string>('../assets/gt1-evo/*.{webp,pdf}', {
     eager: true,
     query: '?url',
     import: 'default',
@@ -227,7 +227,7 @@ export const guide = defineGuide({
         'Bolt two brackets to the wide face and two to the narrow edge underneath. The two on the narrow edge need their tabs broken off.',
       items: [
         item('A3', '500MM', '1X'),
-        item('A11', BRACKET, '2X/2x*'),
+        item('A11', BRACKET, '4X'),
         item('A17', BOLT, '4X'),
         item('A22', WASHER, '4X'),
         item('A28', SLOT_NUT, '4X'),
@@ -402,18 +402,7 @@ defineProps<{ stepNumber: number }>()
       <ManualPage v-if="state.view === 'manual'" :state="state" />
     </template>
     <template #panel="{ state }">
-      <StepPanel :state="state">
-        <picture>
-          <source :srcset="guide.pictures.cover" media="(prefers-reduced-motion: reduce)" />
-          <img
-            :src="guide.pictures.build"
-            alt="Sim-Lab GT1-EVO assembly, from the first part to the finished build"
-            width="640"
-            height="480"
-            loading="lazy"
-          />
-        </picture>
-      </StepPanel>
+      <StepPanel :state="state" />
     </template>
   </GuideLayout>
 </template>

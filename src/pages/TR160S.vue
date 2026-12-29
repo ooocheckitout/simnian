@@ -19,7 +19,7 @@ export const guide = defineGuide({
   title: 'Trak Racer TR160S assembly manual',
   description:
     "Let's build Trak Racer TR160S together! Interactive 3D assembly guide for Trak Racer TR160S cockpit. Based on the official manual.",
-  files: import.meta.glob<string>('../assets/tr160s/*.{webp,gif,pdf}', {
+  files: import.meta.glob<string>('../assets/tr160s/*.{webp,pdf}', {
     eager: true,
     query: '?url',
     import: 'default',
@@ -459,18 +459,7 @@ defineProps<{ stepNumber: number }>()
       <ManualPage v-if="state.view === 'manual'" :state="state" />
     </template>
     <template #panel="{ state }">
-      <StepPanel :state="state">
-        <picture>
-          <source :srcset="guide.pictures.cover" media="(prefers-reduced-motion: reduce)" />
-          <img
-            :src="guide.pictures.build"
-            alt="Trak Racer TR160S assembly, from the first part to the finished build"
-            width="640"
-            height="480"
-            loading="lazy"
-          />
-        </picture>
-      </StepPanel>
+      <StepPanel :state="state" />
     </template>
   </GuideLayout>
 </template>

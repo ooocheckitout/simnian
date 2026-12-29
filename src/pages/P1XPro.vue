@@ -13,7 +13,7 @@ export const guide = defineGuide({
   title: 'Sim-Lab P1X Pro assembly manual',
   description:
     "Let's build Sim-Lab P1X Pro together! Interactive 3D assembly guide for Sim-Lab P1X Pro cockpit. Based on the official manual.",
-  files: import.meta.glob<string>('../assets/p1x-pro/*.{webp,gif,pdf}', {
+  files: import.meta.glob<string>('../assets/p1x-pro/*.{webp,pdf}', {
     eager: true,
     query: '?url',
     import: 'default',
@@ -384,18 +384,7 @@ defineProps<{ stepNumber: number }>()
       <ManualPage v-if="state.view === 'manual'" :state="state" />
     </template>
     <template #panel="{ state }">
-      <StepPanel :state="state">
-        <picture>
-          <source :srcset="guide.pictures.cover" media="(prefers-reduced-motion: reduce)" />
-          <img
-            :src="guide.pictures.build"
-            alt="Sim-Lab P1X Pro assembly, from the first part to the finished build"
-            width="640"
-            height="480"
-            loading="lazy"
-          />
-        </picture>
-      </StepPanel>
+      <StepPanel :state="state" />
     </template>
   </GuideLayout>
 </template>

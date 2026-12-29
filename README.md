@@ -1,4 +1,4 @@
-![description](src/assets/gt1-evo/build.gif)
+![Sim-Lab GT1-EVO exploded view](.github/preview.gif)
 
 # Simnian
 

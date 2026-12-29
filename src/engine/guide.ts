@@ -155,8 +155,6 @@ export interface Guide extends GuideEntry, GuideContent {
   pictures: {
     /** One moment of the build, for search results and shared links. */
     cover: string
-    /** The whole build, animated. */
-    build: string
     partsSheet: string
     stepsSheet: string
     manualPage: (page: number) => string | undefined
@@ -180,7 +178,6 @@ export function defineGuide({
     manualUrl: url('manual.pdf'),
     pictures: {
       cover: url('cover.webp'),
-      build: url('build.gif'),
       partsSheet: url('parts.webp'),
       stepsSheet: url('steps.webp'),
       manualPage: (page) => files[`../assets/${id}/page-${page}.webp`],

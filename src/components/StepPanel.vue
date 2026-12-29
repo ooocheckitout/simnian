@@ -38,7 +38,7 @@ const items = computed(() =>
         name: partNumber ?? label,
         description: label,
         // The tiles show plain counts: "4X" and "X4" both read as 4.
-        quantity: quantity.replace('X/2x*', '+2*').replace(/^x|x$/i, ''),
+        quantity: quantity.replace(/^x|x$/i, ''),
         tool: undefined,
       })),
 )
@@ -126,13 +126,6 @@ const pickedDescription = computed(
           </button>
         </li>
       </ul>
-    </template>
-
-    <template v-if="isFirst">
-      <h2 class="mt-5.5 mb-2.5 text-lg font-bold">The whole build</h2>
-      <div class="[&_img]:h-auto [&_img]:w-full [&_img]:rounded-[20px]">
-        <slot />
-      </div>
     </template>
 
     <button type="button" class="text-button mt-3" :aria-pressed="isManualOpen" @click="state.view = isManualOpen ? 'step' : 'manual'">

@@ -18,7 +18,7 @@ export const guide = defineGuide({
   title: 'Next Level Racing Wheel Stand 2.0 assembly manual',
   description:
     "Let's build Next Level Racing Wheel Stand 2.0 together! Interactive 3D assembly guide for Next Level Racing Wheel Stand 2.0. Based on the official manual.",
-  files: import.meta.glob<string>('../assets/wheel-stand-2/*.{webp,gif,pdf}', {
+  files: import.meta.glob<string>('../assets/wheel-stand-2/*.{webp,pdf}', {
     eager: true,
     query: '?url',
     import: 'default',
@@ -276,18 +276,7 @@ defineProps<{ stepNumber: number }>()
       <ManualPage v-if="state.view === 'manual'" :state="state" />
     </template>
     <template #panel="{ state }">
-      <StepPanel :state="state">
-        <picture>
-          <source :srcset="guide.pictures.cover" media="(prefers-reduced-motion: reduce)" />
-          <img
-            :src="guide.pictures.build"
-            alt="Next Level Racing Wheel Stand 2.0 assembly, from the first part to the finished build"
-            width="640"
-            height="480"
-            loading="lazy"
-          />
-        </picture>
-      </StepPanel>
+      <StepPanel :state="state" />
     </template>
   </GuideLayout>
 </template>
