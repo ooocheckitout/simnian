@@ -26,10 +26,10 @@ const START_DELAY = 700
 const TURNTABLE_SPEED = 0.0003
 const PHASE_END = 1e-4
 
-export function stepAim(model: AssemblyModel, stepNumber: number, progresses = [0, 1]) {
+function stepAim(model: AssemblyModel, stepNumber: number) {
   const direction = vector(...model.step(stepNumber).viewDirection).normalize()
   return {
-    box: model.boxOfStep(stepNumber, progresses),
+    box: model.boxOfStep(stepNumber, [0, 1]),
     azimuth: Math.atan2(direction.x, direction.z),
     elevation: Math.asin(direction.y),
   }

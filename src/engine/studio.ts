@@ -52,7 +52,7 @@ export function finishOf({ finishes }: Guide, partNumber: string): Finish {
 export function createPartMesh(
   geometry: BufferGeometry,
   finish: Finish,
-  edges = edgesOf(geometry),
+  edges: EdgesGeometry,
 ) {
   const mesh = new Mesh<BufferGeometry, MeshStandardMaterial>(geometry, FINISH_MATERIALS[finish])
   mesh.castShadow = true
