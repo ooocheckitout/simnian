@@ -154,7 +154,6 @@ const CLIPS = [
   },
 ].map((clip) => ({ ...clip, guide: findGuide(clip.id)! }))
 
-const brandList = new Intl.ListFormat('en', { type: 'disjunction' }).format(manufacturers)
 const closeUpSection = useTemplateRef('closeUpSection')
 const closeUpCanvases = useTemplateRef<HTMLCanvasElement[]>('closeUpCanvases')
 let closeUps: CloseUpScene | undefined
@@ -370,7 +369,7 @@ onBeforeUnmount(() => {
           </li>
         </ul>
         <p class="mt-[clamp(48px,5vw,72px)] text-[15px] text-mute">
-          Unofficial. Not affiliated with {{ brandList }}.
+          Unofficial. Not affiliated with sim racing equipment manufacturers.
         </p>
       </div>
     </section>
