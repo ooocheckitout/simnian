@@ -62,9 +62,9 @@ function togglePlaying() {
     <div class="page-gutter pointer-events-none absolute inset-0">
       <p class="absolute top-[clamp(18px,2.4vw,34px)] text-2xl font-bold tracking-tight">Simnian</p>
       <h1
-        class="title absolute top-18 max-w-[calc(100%-32px)] text-5xl leading-[0.96] wide:top-[17%] wide:max-w-[38%] wide:text-[clamp(48px,5.5vw,80px)] low:top-14 low:text-4xl"
+        class="title absolute top-18 max-w-[calc(100%-32px)] text-4xl leading-none wide:top-[17%] wide:max-w-[36%] wide:text-[clamp(32px,3.7vw,54px)] low:top-14 low:text-[28px]"
       >
-        {{ heldStep ? 'Keep building' : 'What are you building?' }}
+        {{ heldStep ? 'Keep building' : 'Your sim rig came in pieces. See where each one goes.' }}
       </h1>
     </div>
     <div

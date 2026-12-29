@@ -72,15 +72,6 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  // Search text says "rig", the word people search for.
-  const { manufacturer, name, steps } = props.assembly
-  document.title = `${manufacturer} ${name} sim rig assembly guide | Simnian`
-  document
-    .querySelector('meta[name="description"]')
-    ?.setAttribute(
-      'content',
-      `Build your ${manufacturer} ${name} sim racing rig in ${steps.length} steps. Watch every part move into place in 3D, with exact part labels, quantities and tools from the manual.`,
-    )
   window.addEventListener('keydown', handleKeydown)
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))

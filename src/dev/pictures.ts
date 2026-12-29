@@ -8,6 +8,8 @@ import { OrbitCamera } from '../scene/OrbitCamera'
 import { SHOWCASE_VIEW } from '../scene/settings'
 import { createLitScene, createPartMesh, createRenderer, createStudio, finishOf } from '../scene/studio'
 
+const COVER_PROGRESS = Number(new URLSearchParams(location.search).get('cover') ?? 0.7)
+
 const canvas = document.querySelector<HTMLCanvasElement>('#stage')!
 const renderer = createRenderer({ canvas })
 
@@ -32,12 +34,17 @@ async function drawSheet(
   columns: number,
   count: number,
   draw: (index: number) => void,
+  background?: string,
 ) {
   const sheet = document.createElement('canvas')
   sheet.width = width * columns
   sheet.height = height * Math.ceil(count / columns)
   const context = sheet.getContext('2d')!
   context.imageSmoothingQuality = 'high'
+  if (background) {
+    context.fillStyle = background
+    context.fillRect(0, 0, sheet.width, sheet.height)
+  }
   for (let index = 0; index < count; index++) {
     draw(index)
     const x = (index % columns) * width
@@ -69,6 +76,18 @@ async function drawAssembly(model: AssemblyModel) {
     floor.position.y = model.lowestPoint() - 1
     renderer.render(scene, orbit.camera)
   })
+
+  // Search results and shared links show this one, so it holds a Part on its way in.
+  resize(1200, 900)
+  orbit.resize(1200, 900, { left: 0, right: 0, top: 60, bottom: 60 })
+  orbit.aimAt({ box: finishedBox, ...SHOWCASE_VIEW })
+  orbit.jump()
+  const drawCover = () => {
+    model.poseBuild(COVER_PROGRESS)
+    floor.position.y = model.lowestPoint() - 1
+    renderer.render(scene, orbit.camera)
+  }
+  await drawSheet(`${assembly.id}.webp`, [1200, 900], 1, 1, drawCover, '#e9ebed')
 
   resize(400, 300)
   orbit.resize(400, 300, { left: 0, right: 0, top: 16, bottom: 16 })

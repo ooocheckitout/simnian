@@ -2,6 +2,7 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import { PARTS_COLUMNS, partPictureIndex, sheetUrl } from '../assemblies/pictures'
 import type { Assembly, ToolPicture } from '../assemblies/types'
+import { searchResult } from '../searchResults'
 import AppIcon from './AppIcon.vue'
 import ItemTile from './ItemTile.vue'
 import SheetPicture from './SheetPicture.vue'
@@ -76,14 +77,17 @@ const pickedDescription = computed(
       </button>
     </div>
     <h1 class="title mt-0.5 text-[27px] leading-[1.08] wide:mt-4.5 wide:text-4xl low:mt-0.5 low:text-[27px]">
-      {{ step.title }}
+      {{ isFirst ? `${assembly.manufacturer} ${assembly.name} assembly instructions` : step.title }}
     </h1>
     <p class="mt-3 text-pretty text-text">
-      <template v-if="isFirst">Check the box against this list. Tap what you have counted.</template>
+      <template v-if="isFirst">{{ searchResult(assembly.id).description }}</template>
       <template v-else>
         {{ step.description }}
         <template v-if="step.quote">“{{ step.quote.text }}”</template>
       </template>
+    </p>
+    <p v-if="isFirst" class="mt-3 text-pretty text-text">
+      Start here: check the box against this list. Tap what you have counted.
     </p>
 
     <template v-if="isSeatStep">
@@ -131,6 +135,21 @@ const pickedDescription = computed(
           </ItemTile>
         </li>
       </ul>
+    </template>
+
+    <template v-if="isFirst">
+      <h2 class="mt-5.5 mb-2.5 text-lg font-bold">The whole build</h2>
+      <picture>
+        <source :srcset="`/build/${assembly.id}.webp`" media="(prefers-reduced-motion: reduce)" />
+        <img
+          :src="`/build/${assembly.id}.gif`"
+          :alt="`${assembly.manufacturer} ${assembly.name} assembly, from the first part to the finished build`"
+          width="640"
+          height="480"
+          loading="lazy"
+          class="h-auto w-full rounded-[20px]"
+        />
+      </picture>
     </template>
 
     <button type="button" class="text-button mt-3" :aria-pressed="isManualOpen" @click="emit('toggleManual')">

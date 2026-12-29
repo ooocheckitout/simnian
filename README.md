@@ -13,11 +13,33 @@ Interactive, unofficial step-by-step 3D guides for assembling sim racing hardwar
 
 1. Create `src/assemblies/<id>` with its `manual.pdf`, steps, geometry and model. Use `gt1-evo` as the example.
 2. In `box.ts`, copy the tools and the parts list from the manual. Set `finishes` in `index.ts`: a pattern of Part Numbers for each Finish.
-3. Add it to the list in `src/assemblies/index.ts`. Add its URL to `public/sitemap.xml` and its name to the description in `index.html`. Add a new brand to the title there and in `AssembliesPage.vue`.
-4. Run the dev server and open `/pictures.html?id=<id>`. Download the four files into `src/assemblies/<id>/pictures`. Do this again when you change the geometry or the steps.
+3. Add it to the list in `src/assemblies/index.ts`. Copy `gt1-evo/index.html` to `<id>/index.html`, change its title, descriptions and picture, and add the file to `input` in `vite.config.ts`. Add its URL to `public/sitemap.xml`. See [Search results](#search-results).
+4. Run the dev server and open `/pictures.html?id=<id>`. Download `<id>.webp` into `public/build` and the other four files into `src/assemblies/<id>/pictures`. If `<id>.webp` shows no large yellow Part, add `&cover=` and a number from 0 to 1. TR120S uses 0.86. Then make the GIF with the command below. Do this again when you change the geometry or the steps.
 5. Optional: save each manual page as `pictures/page-<number>.webp`. Without it, the guide shows the PDF.
 
+```sh
+ffmpeg -y -f lavfi -i color=0xe9ebed:s=2560x1440 -i src/assemblies/<id>/pictures/build.webp -filter_complex "[0][1]overlay=format=rgb:shortest=1,untile=4x3,setpts=N/2/TB,fps=2,tpad=stop_mode=clone:stop=4,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none" public/build/<id>.gif
+```
+
 Shared profile and fastener shapes are in `src/scene/hardware.ts`. Helpers that place them as Parts are in `src/assemblies/parts.ts`. The TR120S and TR160S are one frame at two rail heights, so both use `src/assemblies/trak-racer`.
+
+## Search results
+
+The visitor has the box open and is stuck on the Manual. Each page answers the requests people type at that moment, and its description starts with a problem from that Manual. The texts are in the `index.html` of each page: one in the root and one in a folder per guide. A change to the shared part of `<head>` goes into all of them.
+
+| Page | Search requests | Problem |
+| --- | --- | --- |
+| `/` | sim rig assembly, sim rig instructions, sim rig manual | The rig came in pieces and the manual is flat drawings |
+| `/gt1-evo` | sim lab gt1 evo manual, sim lab gt1 evo assembly instructions, simlab gt1 evo assembly | 70 M8 slot-nuts and 28 brackets: which goes where |
+| `/p1x-pro` | sim lab p1x pro manual, sim lab p1x pro assembly instructions, p1x pro instructions | Feet and upright plates come in left and right versions (pages 6, 11, 12) |
+| `/tr120s` | trak racer tr120 manual, trak racer tr120 assembly, trak racer instructions | Printed part counts do not match the drawings (steps 07, 08) |
+| `/tr160s` | trak racer tr160 manual, trak racer tr160 assembly instructions, tr160 assembly | 77 pages with 3 pedal and 4 wheel mount options |
+| `/gt-omega-prime` | gt omega prime assembly instructions, gt omega prime manual, gt omega prime instructions | Part 13 is an end cap on page 4 and the shifter plate on page 8 |
+| `/wheel-stand-2` | next level racing wheel stand 2.0 manual, next level racing wheel stand 2.0 instructions, next level racing wheel stand 2.0 assembly | The box list counts 14 M8 x 16 bolts, the steps use 16 |
+
+The requests come from Google autocomplete, December 2026. Autocomplete shows what people type, not how often.
+
+Keep titles under 60 characters and descriptions under 160. Write only problems you can point to in the Manual.
 
 ## Model accuracy
 
@@ -57,4 +79,4 @@ Manuals belong to their manufacturers. The MIT license of this repository does n
 
 ## Deploy
 
-The app uses HTML5 history routing, so the host must serve `index.html` for unknown paths. On Render, add a rewrite rule from `/*` to `/index.html`. Search engines need this too: without it, every guide URL returns 404.
+The app uses HTML5 history routing, so the host must serve `index.html` for unknown paths. On Render, add a rewrite rule from `/*` to `/index.html`. Search engines need this too: without it, every Step URL returns 404. Each guide has its own `<id>/index.html`, which Render serves before it applies the rule. After a deploy, check that `https://simnian.com/gt1-evo` returns the GT1-EVO title.
